@@ -1,5 +1,5 @@
-const bcrypt = require('bcrypt');
-const db = require('../database/db');
+const User = require('../models/user');
+const { ValidationError } = require('../model');
 
 const authController = {
     getLogin: (req, res) => {
@@ -11,29 +11,23 @@ const authController = {
     },
 
     postLogin: async (req, res) => {
-        const { login, password } = req.body;
+        const { login, password } = req.body || {};
 
         try {
-            const [users] = await db.query('SELECT * FROM users WHERE login = ?', [login]);
-            const user = users[0];
+            const user = await User.login(login, password);
 
-            if (user) {
-                const isMatch = await bcrypt.compare(password, user.password_hash);
+            req.session.userId = user.id;
+            req.session.user = {
+                login: user.login,
+                avatar: user.avatar_path
+            };
 
-                if (isMatch) {
-                    req.session.userId = user.id;
-                    req.session.user = {
-                        login: user.login,
-                        avatar: user.avatar_path
-                    };
-
-                    return res.redirect('/');
-                }
+            return res.redirect('/');
+        } catch (err) {
+            if (err instanceof ValidationError) {
+                return res.render('login', { error: err.message });
             }
 
-            res.render('login', { error: 'INVALID LOGIN OR PASSWORD' });
-
-        } catch (err) {
             console.error('Login Error:', err);
             res.render('login', { error: 'SERVER ERROR. TRY AGAIN LATER' });
         }
