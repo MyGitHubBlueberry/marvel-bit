@@ -9,8 +9,8 @@ class User extends Model {
 
     constructor(attrs) {
         const {password, ...strippedAttrs} = attrs;
-        this.password_hash = password;
         super(strippedAttrs);
+        this.password_hash = password;
 
         this.id = this.id || null;
         if (this.id && (typeof this.id !== 'number'
@@ -35,8 +35,9 @@ class User extends Model {
         }
     }
 
-    async hash() {
+    async hashed() {
         this.password_hash = await bcrypt.hash(this.password_hash, 10);
+        return this;
     }
 
     static async login(login, password) {
