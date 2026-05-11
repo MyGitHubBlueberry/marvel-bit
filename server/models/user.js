@@ -1,5 +1,6 @@
 const { Model, ValidationError } = require('../model');
 const bcrypt = require('bcrypt');
+const AssetManager = require('../utils/assetManager');
 const pool = require('../database/db');
 
 //todo: handle avatar path
@@ -25,6 +26,13 @@ class User extends Model {
         }
 
         this.password_hash = this.password_hash || null;
+
+        this.avatar_path = this.avatar_path || null;
+        if (this.avatar_path 
+            && (typeof this.avatar_path !== 'string' 
+            || !AssetManager.avatarExistsSync(this.avatar_path))) {
+            throw new ValidationError('Avatar path is invalid.');
+        }
     }
 
     static async login(login, password) {
