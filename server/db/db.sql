@@ -1,0 +1,23 @@
+CREATE DATABASE IF NOT EXISTS db;
+CREATE USER IF NOT EXISTS 'user'@'localhost' IDENTIFIED BY 'pass';
+GRANT ALL PRIVILEGES ON db.* TO 'user'@'localhost';
+
+USE db;
+
+CREATE TABLE IF NOT EXISTS users (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    login VARCHAR(30) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    avatar_path VARCHAR(255)
+);
+
+CREATE TABLE IF NOT EXISTS cards (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(30) UNIQUE NOT NULL,
+    description TEXT,
+    picture_path VARCHAR(255),
+    hp INT UNSIGNED,
+    atk INT UNSIGNED,
+    def INT UNSIGNED,
+    cost INT UNSIGNED
+);
