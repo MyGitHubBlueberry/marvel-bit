@@ -8,7 +8,9 @@ class User extends Model {
     static table = 'users';
 
     constructor(attrs) {
-        super(attrs);
+        const {password, ...strippedAttrs} = attrs;
+        this.password_hash = password;
+        super(strippedAttrs);
 
         this.id = this.id || null;
         if (this.id && (typeof this.id !== 'number'
@@ -25,14 +27,16 @@ class User extends Model {
             throw new ValidationError('Login is invalid.');
         }
 
-        this.password_hash = this.password_hash || null;
-
         this.avatar_path = this.avatar_path || null;
         if (this.avatar_path 
             && (typeof this.avatar_path !== 'string' 
-            || !AssetManager.avatarExistsSync(this.avatar_path))) {
+                || !AssetManager.avatarExistsSync(this.avatar_path))) {
             throw new ValidationError('Avatar path is invalid.');
         }
+    }
+
+    async hash() {
+        this.password_hash = await bcrypt.hash(this.password_hash, 10);
     }
 
     static async login(login, password) {
