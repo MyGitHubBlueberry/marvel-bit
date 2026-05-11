@@ -1,7 +1,9 @@
 const pool = require('./db/db');
 const assert = require('node:assert');
 
-module.exports = class Model {
+class ValidationError extends Error {}
+
+class Model {
     static table = null;
 
     constructor(attrs) {
@@ -101,4 +103,9 @@ module.exports = class Model {
         return rows
             .map(row => new this(row));
     }
+}
+
+module.exports = {
+    Model,
+    ValidationError
 }

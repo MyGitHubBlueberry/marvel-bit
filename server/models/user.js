@@ -1,7 +1,5 @@
-const Model = require('../model');
+const { Model, ValidationError } = require('../model');
 const pool = require('../db/db');
-
-class ValidationError extends Error {}
 
 //todo: handle avatar path
 class User extends Model {
