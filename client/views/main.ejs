@@ -1,13 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/style.css">
     <title>Main</title>
 </head>
+
 <body>
     <h1>MAIN</h1>
-    <p>Welcome, <%= userId %>!</p>
+    <img src="/public/dynamic/avatars/<%= userAvatarFilename %>" alt="<%= userName %>'s avatar">
+    <p>Welcome, <%= userName %>!</p>
+    <p>Your code:</p>
+    <p><%= userCode %></p>
+    <form>
+        <label for="code">Your friend's code: </label>
+        <input id="code" type="text" name="code" placeholder="Input your friend's code here">
+        <button type="submit">Send Invite</button>
+    </form>
 </body>
+
 </html>
