@@ -25,7 +25,7 @@ router.get('/', isAuth, (req, res) => {
 });
 
 router.get('/login', isGuest, authController.getLogin);
-router.post('/login', authController.postLogin);
+router.post('/login', isGuest, authController.postLogin);
 
 router.use((req, res) => {
     res.status(404).render('404');
