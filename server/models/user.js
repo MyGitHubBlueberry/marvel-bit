@@ -1,6 +1,7 @@
 const { Model, ValidationError } = require('../model');
+const bcrypt = require('bcrypt');
 const AssetManager = require('../utils/assetManager');
-const pool = require('../db/db');
+const pool = require('../database/db');
 
 //todo: handle avatar path
 class User extends Model {
@@ -24,12 +25,7 @@ class User extends Model {
             throw new ValidationError('Login is invalid.');
         }
 
-        this.password = this.password || null;
-        if (!this.password 
-            || typeof this.password !== 'string' 
-            || this.password.length > 255) {
-            throw new ValidationError('Password is invalid.');
-        }
+        this.password_hash = this.password_hash || null;
 
         this.avatar_path = this.avatar_path || null;
         if (this.avatar_path 
@@ -48,10 +44,11 @@ class User extends Model {
         if (rows.length === 0) {
             throw new ValidationError(`No user with login ${login} exists.`);
         }
+
+        const isMatch = await bcrypt.compare(password, rows[0].password_hash);
         
-        //todo: validate with encryption package
-        if (rows[0]?.password !== password) {
-            throw new ValidationError("Passwords don't match.");
+        if (!isMatch) {
+            throw new ValidationError("Invalid password.");
         }
 
         return new User(rows[0]);

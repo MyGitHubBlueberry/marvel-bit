@@ -1,0 +1,34 @@
+const express = require('express');
+const router = express.Router();
+const authController = require('./controller/authController');
+
+const isAuth = (req, res, next) => {
+    if (req.session.userId) {
+        next();
+    } else {
+        res.redirect('/login');
+    }
+};
+
+const isGuest = (req, res, next) => {
+    if (!req.session.userId) {
+        next();
+    } else {
+        res.redirect('/');
+    }
+};
+
+router.get('/', isAuth, (req, res) => {
+    res.render('main', { 
+        userId: req.session.userId
+    });
+});
+
+router.get('/login', isGuest, authController.getLogin);
+router.post('/login', isGuest, authController.postLogin);
+
+router.use((req, res) => {
+    res.status(404).render('404');
+});
+
+module.exports = router;

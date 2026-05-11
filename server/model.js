@@ -1,4 +1,4 @@
-const pool = require('./db/db');
+const pool = require('./database/db');
 const assert = require('node:assert');
 
 class ValidationError extends Error {}
