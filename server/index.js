@@ -24,6 +24,8 @@ app.use(session({
     }
 }));
 
+app.use('/', router);
+
 app.listen(8888, () => {
     console.log('http://localhost:8888');
 });
