@@ -20,7 +20,7 @@ const isGuest = (req, res, next) => {
 
 router.get('/', isAuth, (req, res) => {
     res.render('main', { 
-        user: req.session.user
+        userId: req.session.userId
     });
 });
 

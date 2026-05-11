@@ -17,10 +17,6 @@ const authController = {
             const user = await User.login(login, password);
 
             req.session.userId = user.id;
-            req.session.user = {
-                login: user.login,
-                avatar: user.avatar_path
-            };
 
             return res.redirect('/');
         } catch (err) {
