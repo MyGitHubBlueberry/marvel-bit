@@ -105,6 +105,8 @@ class Model {
     }
 }
 
+Model.ValidationError = ValidationError;
+
 module.exports = {
     Model,
     ValidationError

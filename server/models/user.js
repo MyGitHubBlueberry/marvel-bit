@@ -63,6 +63,4 @@ class User extends Model {
     }
 }
 
-User.ValidationError = ValidationError;
-
 module.exports = User;
