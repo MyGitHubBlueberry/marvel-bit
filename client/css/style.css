@@ -4,4 +4,106 @@ body {
     background-color: #5a448e;
     font-family: 'Press Start 2P', cursive;
     color: #000;
+    margin: 0;
+}
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.game-title {
+    font-size: 24px;
+    line-height: 1.5;
+    color: #fff;
+    margin: 0 0 18px 0;
+    text-shadow: 2px 2px 0 #000;
+}
+
+.pixel-window {
+    background: linear-gradient(180deg, #fff3ff 0%, #f0e6ff 100%);
+    box-shadow: 0 -4px 0 0 black, 
+                    0 4px 0 0 black, 
+                    -4px 0 0 0 black, 
+                    4px 0 0 0 black, 
+                    
+                    8px 12px 0 0 rgba(0, 0, 0, 0.2), 
+                    12px 8px 0 0 rgba(0, 0, 0, 0.2);
+}
+
+.window-header {
+    background: #2b1a57;
+    color: #fff;
+    padding: 10px 14px;
+    border-bottom: 4px solid #000;
+    font-size: 12px;
+}
+
+.window-content {
+    padding: 18px;
+}
+
+.error-msg {
+    background: #ffdddd;
+    color: #660000;
+    border: 2px solid #990000;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    font-size: 11px;
+}
+
+.input-group {
+    margin-bottom: 14px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 10px;
+    margin-bottom: 6px;
+}
+
+.pixel-input {
+    width: 100%;
+    padding: 10px 8px;
+    border: 3px solid #000;
+    background: #fff;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.button-group {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.pixel-btn {
+    margin-left: 2px;
+    background: #2b1a57;
+    color: #fff;
+    padding: 10px 14px;
+    text-decoration: none;
+    cursor: pointer;
+
+    box-shadow: 0 -2px 0 0 black, 
+                    0 2px 0 0 black, 
+                    -2px 0 0 0 black, 
+                    2px 0 0 0 black;
+}
+
+.pixel-link {
+    color: #2b1a57;
+    text-decoration: underline;
+    font-size: 11px;
+}
+
+.login-box {
+    max-width: 420px;
+    width: 100%;
 }
