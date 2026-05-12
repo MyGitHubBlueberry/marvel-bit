@@ -16,48 +16,48 @@ class Card extends Model {
         }
 
         this.name = this.name || null;
-        if (!this.name 
+        if (!this.name
             || typeof this.name !== 'string'
             || this.name.length > 30) {
             throw new ValidationError('Name is invalid');
         }
 
         this.description = this.description || null;
-        if (this.description 
+        if (this.description
             && typeof this.description !== 'string') {
             throw new ValidationError('Description is invalid');
         }
 
         this.picture_path = this.picture_path || null;
-        if (this.picture_path 
+        if (this.picture_path
             && (typeof this.picture_path !== 'string'
-            || this.picture_path.length > 255)) {
+                || this.picture_path.length > 255)) {
             throw new ValidationError('Picture path is invalid');
         }
 
         this.hp = this.hp || null;
-        if (!this.hp 
+        if (!this.hp
             || typeof this.hp !== 'number'
             || this.hp <= 0) {
             throw new ValidationError('Hp is invalid');
         }
 
         this.akt = this.akt || null;
-        if (!this.akt 
+        if (!this.akt
             || typeof this.akt !== 'number'
             || this.akt <= 0) {
             throw new ValidationError('Akt is invalid');
         }
 
         this.def = this.def || null;
-        if (!this.def 
+        if (!this.def
             || typeof this.def !== 'number'
             || this.def <= 0) {
             throw new ValidationError('Def is invalid');
         }
 
         this.cost = this.cost || null;
-        if (!this.cost 
+        if (!this.cost
             || typeof this.cost !== 'number'
             || this.cost <= 0) {
             throw new ValidationError('cost is invalid');
