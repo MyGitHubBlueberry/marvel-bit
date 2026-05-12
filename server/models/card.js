@@ -42,11 +42,11 @@ class Card extends Model {
             throw new ValidationError('Hp is invalid');
         }
 
-        this.akt = this.akt || null;
-        if (!this.akt
-            || typeof this.akt !== 'number'
-            || this.akt <= 0) {
-            throw new ValidationError('Akt is invalid');
+        this.atk = this.atk || null;
+        if (!this.atk
+            || typeof this.atk !== 'number'
+            || this.atk <= 0) {
+            throw new ValidationError('Atk is invalid');
         }
 
         this.def = this.def || null;

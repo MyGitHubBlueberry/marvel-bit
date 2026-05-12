@@ -1,44 +1,44 @@
 module.exports = class CardInstance {
     constructor(card) {
-        this.baseId = card.id; 
+        this.baseId = card.id;
         this.name = card.name;
         this.cost = card.cost;
-        
+
         this.baseHp = card.hp;
-        this.baseAkt = card.akt;
-        this.baseDef = card.def; 
+        this.baseAtk = card.atk;
+        this.baseDef = card.def;
 
         this.currentHp = card.hp;
-        this.currentAkt = card.akt;
+        this.currentAtk = card.atk;
         this.currentDef = card.def;
-        
+
         this.isDead = false;
         this.hasAttackedThisTurn = false;
     }
 
     takeDamage(rawDamage) {
         const actualDamage = Math.max(0, rawDamage - this.currentDef);
-        
+
         this.currentHp -= actualDamage;
-        
+
         if (this.currentHp <= 0) {
             this.currentHp = 0;
             this.isDead = true;
         }
 
-        return actualDamage; 
+        return actualDamage;
     }
 
     attack(target) {
         if (this.hasAttackedThisTurn) {
-             throw new Error(`${this.name} has already attacked this turn.`);
+            throw new Error(`${this.name} has already attacked this turn.`);
         }
         if (this.isDead) {
-             throw new Error(`Dead cards cannot attack.`);
+            throw new Error(`Dead cards cannot attack.`);
         }
-        
-        target.takeDamage(this.currentAkt);
-        
+
+        target.takeDamage(this.currentAtk);
+
         this.hasAttackedThisTurn = true;
     }
 
