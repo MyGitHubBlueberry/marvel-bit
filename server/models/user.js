@@ -59,6 +59,15 @@ class User extends Model {
         return new User(rows[0]);
     }
 
+    static async isExistsByLogin(login) {
+        const [rows] = await pool.query(
+            `SELECT id FROM ${this.table} WHERE login = ?`, 
+            [login]
+        );
+
+        return rows.length > 0;
+    }
+
     static async getUserFromLogin(login) {
         const [rows] = await pool.query(
             'SELECT * FROM users WHERE login = ?', 

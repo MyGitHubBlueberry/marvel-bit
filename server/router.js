@@ -23,6 +23,8 @@ router.get('/', isAuth, userController.getMainPage);
 
 router.get('/login', isGuest, authController.getLogin);
 router.post('/login', isGuest, authController.postLogin);
+router.get('/registration', isGuest, authController.getRegistration);
+router.post('/registration', isGuest, authController.postRegistration);
 
 router.use((req, res) => {
     res.status(404).render('404');
