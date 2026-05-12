@@ -2,8 +2,11 @@ const express = require('express');
 const session = require('express-session');
 const router = require('./router');
 const path = require('path');
+const { createServer } = require('node:http');
+const setupSocket = require('./controller/socketController');
 
 const app = express();
+const server = createServer(app);
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, '../client/views'));
@@ -26,6 +29,8 @@ app.use(session({
 
 app.use('/', router);
 
-app.listen(8888, () => {
+setupSocket(server);
+
+server.listen(8888, () => {
     console.log('http://localhost:8888');
 });

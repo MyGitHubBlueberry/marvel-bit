@@ -5,20 +5,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="css/style.css">
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/main.js" defer></script>
     <title>Main</title>
 </head>
 
 <body>
-    <h1>MAIN</h1>
-    <img src="/public/dynamic/avatars/<%= userAvatarFilename %>" alt="<%= userName %>'s avatar">
-    <p>Welcome, <%= userName %>!</p>
-    <p>Your code:</p>
-    <p><%= userCode %></p>
-    <form>
-        <label for="code">Your friend's code: </label>
-        <input id="code" type="text" name="code" placeholder="Input your friend's code here">
-        <button type="submit">Send Invite</button>
+    <!-- <img src="/public/dynamic/avatars/<%= userAvatarFilename %>" alt="<%= userName %>'s avatar"> -->
+    <h1>Welcome, <%= userName %>!</h1>
+    <div id="options">
+        <button id="host-btn">Host</button>
+        <button id="join-btn">Join</button>
+    </div>
+    <form id="join" hidden>
+        <label for="code-input">Your friend's code: </label>
+        <input id="code-input" type="text" name="code" 
+            placeholder="Input your friend's code here" required>
+        <button type="submit">Join</button>
     </form>
+    <div id="host" hidden>
+        <h2>Your room code: </h2>
+        <button id="code"></button>
+    </div>
 </body>
 
 </html>
