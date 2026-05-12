@@ -16,7 +16,7 @@ module.exports = class Player {
     }
 
     draw(deck) {
-        while (deck.length === 0
+        while (deck.length !== 0
             && this.hand.length < Player.MAX_HAND) {
             this.hand.push(deck.pop());
         }
