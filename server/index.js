@@ -18,18 +18,20 @@ app.use('/public', express.static(path.join(__dirname, 'assets')));
 app.use('/css', express.static(path.join(__dirname, '../client/css')));
 app.use('/js', express.static(path.join(__dirname, '../client/js')));
 
-app.use(session({
+const sessionMiddleware = session({
     secret: 'marvel_8bit_secret',
     resave: false,
     saveUninitialized: false,
-    cookie: { 
+    cookie: {
         maxAge: 3600000
     }
-}));
+});
+
+app.use(sessionMiddleware);
 
 app.use('/', router);
 
-setupSocket(server);
+setupSocket(server, sessionMiddleware);
 
 server.listen(8888, () => {
     console.log('http://localhost:8888');

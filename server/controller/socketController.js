@@ -1,14 +1,24 @@
 const { Server } = require('socket.io');
 
-module.exports = function(server) {
+module.exports = function(server, sessionMiddleware) {
     const io = new Server(server);
+
+    io.engine.use(sessionMiddleware);
+
     io.on('connection', socket => {
         console.log('a user connected');
+        const session = socket.request.session;
+
+        if (!session || !session.userId) {
+            console.log("Unauthorized socket connection rejected.");
+            socket.disconnect(true);
+            return;
+        }
 
         socket.on('create_room', _ => {
             let code;
             do {
-                code = crypto.randomUUID(); //todo: change to something simpler?
+                code = crypto.randomUUID().split('-')[0]; //todo: change to something simpler?
             } while (io.sockets.adapter.rooms.get(code)); // regenerate if room exists
             socket.join(code);
             socket.emit('room_created', code);
