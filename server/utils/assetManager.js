@@ -27,7 +27,7 @@ module.exports = class AssetManager {
         return path.join(this.avatarDir, fileName);
     }
 
-    static getCardPath() {
+    static getCardPath(fileName) {
         return path.join(this.cardDir, fileName);
     }
 }

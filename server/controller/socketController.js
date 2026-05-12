@@ -1,6 +1,6 @@
 const { Server } = require('socket.io');
 
-module.exports = function(server, sessionMiddleware) {
+module.exports = function (server, sessionMiddleware) {
     const io = new Server(server);
 
     io.engine.use(sessionMiddleware);
