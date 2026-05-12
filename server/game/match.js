@@ -1,0 +1,74 @@
+const Player = require('./player');
+const assert = require('node:assert');
+
+module.exports = class Match {
+    static MAX_TIMER = 30000;
+    constructor(userId1, userId2, deck) {
+        this.player1 = new Player(userId1);
+        this.player2 = new Player(userId2);
+        this.deck = deck;
+        this.activePlayerId = Date.now() % 2 
+            ? userId1 : userId2;
+        this.status = 'ONGOING';
+        this.turnTimer = null;
+    }
+
+    startTurn() {
+        const activePlayer = this.getActivePlayer();
+        activePlayer.desk.forEach(card => card.resetTurn());
+        activePlayer.draw(this.deck);
+
+        clearTimeout(this.turnTimer);
+        this.turnTimer = setTimeout(_ => this.endTurn(), Match.MAX_TIMER);
+
+        // in controller tell clients which turn it is
+    }
+
+    handlePlayerAction(userId, actionType, payload) {
+        if (this.status !== 'ONGOING') return false;
+        if (userId !== this.activePlayerId) throw new Error("It is not your turn!");
+
+        const player = this.getActivePlayer();
+        const opponent = this.getOpponent();
+
+        if (actionType === 'PLAY_CARD') {
+            player.playCardToDesk(payload.cardId);
+        }
+        else if (actionType === 'ATTACK') {
+            const yourCard = player.getCardFromDesk(payload.attackerCardId);
+            const targetCard = opponent.getCardFromDesk(payload.targetCardId);
+            yourCard.attack(targetCard);
+            opponent.desk = opponent.desk.filter(card => !card.isDead);
+        }
+
+        this.checkWinCondition();
+    }
+
+    endTurn() {
+        this.activePlayerId = this.activePlayerId === this.player1.userId
+            ? this.player2.userId
+            : this.player1.userId;
+
+        this.startTurn();
+    }
+
+    checkWinCondition() {
+        if (this.player1.hp <= 0 || this.player2.hp <= 0) {
+            this.status = 'FINISHED';
+            clearTimeout(this.turnTimer);
+            // in controller return winner
+        }
+    }
+
+    getActivePlayer() {
+        return this.activePlayerId === this.player1.userId 
+            ? this.player1 
+            : this.player2;
+    }
+
+    getOpponent() {
+        return this.activePlayerId === this.player1.userId 
+            ? this.player2 
+            : this.player1;
+    }
+}
