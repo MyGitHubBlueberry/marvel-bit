@@ -34,11 +34,14 @@ module.exports = class Match {
         if (actionType === 'PLAY_CARD') {
             player.playCardToDesk(payload.cardId);
         }
-        else if (actionType === 'ATTACK') {
+        else if (actionType === 'ATTACK_CARD') {
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
             const targetCard = opponent.getCardFromDesk(payload.targetCardId);
             yourCard.attack(targetCard);
             opponent.desk = opponent.desk.filter(card => !card.isDead);
+        } else if (actionType === 'ATTACK_OPPONENT') {
+            const yourCard = player.getCardFromDesk(payload.attackerCardId);
+            yourCard.attack(opponent);
         }
 
         this.checkWinCondition();

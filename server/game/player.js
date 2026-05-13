@@ -28,6 +28,10 @@ module.exports = class Player {
             throw new Error("Can't play card you don't have on your hand.");
         if (this.desk.length >= Player.MAX_DESK)
             throw new Error("Can't play another card on desk, you have no more space.");
+        if (card.cost > this.mana)
+            throw new Error("Can't play this card: not enough mana.");
+        this.hand = this.hand.filter(c => c !== card);
+        this.mana -= card.cost;
         this.hand = this.hand.filter(c => c !== card);
         this.desk.push(card);
     }
@@ -39,5 +43,9 @@ module.exports = class Player {
             throw new Error(`Card ${cardId} is not on the board.`);
         }
         return card;
+    }
+
+    takeDamage(damage) {
+        this.hp = Math.max(this.hp - damage, 0);
     }
 }
