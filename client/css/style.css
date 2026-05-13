@@ -129,6 +129,23 @@ body {
     width: 100%;
 }
 
+/* Main */
+
+.main-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-lg);
+}
+
+.controls-container {
+    width: 100%;
+    max-width: 36rem;
+    gap: var(--gap);
+    display: flex;
+    flex-direction: column;
+}
 
 @media (min-width: 1920px) {
     :root {

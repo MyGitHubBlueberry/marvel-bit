@@ -18,6 +18,17 @@ const userController = {
             console.error('Login Error:', err);
             res.render('login', { error: 'SERVER ERROR. TRY AGAIN LATER' });
         }
+    },
+
+    postLogout: (req, res) => {
+        req.session.destroy(err => {
+            if (err) {
+                console.error('Logout Error:', err);
+                return res.status(500).send('SERVER ERROR. TRY AGAIN LATER');
+            }
+            res.clearCookie('connect.sid');
+            res.redirect('/login');
+        });
     }
 }
 

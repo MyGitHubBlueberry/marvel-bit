@@ -1,0 +1,16 @@
+<div class="user-panel">
+    <div class="user-panel__avatar">
+        <% if (typeof userAvatarFilename !== 'undefined' && userAvatarFilename) { %>
+            <img src="/public/dynamic/avatars/<%= userAvatarFilename %>" alt="<%= userName %>'s avatar">
+        <% } else { %>
+            <div class="user-panel__avatar--placeholder"><%= (userName && userName.length) ? userName[0].toUpperCase() : '?' %></div>
+        <% } %>
+    </div>
+
+    <div class="user-panel__info">
+        <h3 class="user-panel__name"><%= userName %></h3>
+        <form action="/logout" method="POST">
+            <button type="submit" class="logout-link">Logout</button>
+        </form>
+    </div>
+</div>
