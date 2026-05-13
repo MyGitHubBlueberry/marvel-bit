@@ -41,7 +41,7 @@ module.exports = function(server, sessionMiddleware) {
 
         socket.on('check_status', () => {
             const playerData = activePlayers.get(session.userId);
-            if (!playerData) return;
+            if (!playerData) return socket.emit('no_session');
 
             const roomData = activeRooms.get(playerData.roomCode);
             if (!roomData) return;
@@ -88,6 +88,27 @@ module.exports = function(server, sessionMiddleware) {
 
             socket.join(code);
             socket.emit('room_created', code);
+        });
+
+        socket.on('leave_room', () => {
+            const playerData = activePlayers.get(session.userId);
+            if (!playerData) return;
+
+            const roomData = activeRooms.get(playerData.roomCode);
+            if (roomData && roomData.status === 'PLAYING') {
+                return socket.emit('error_msg', 'You cannot leave during an active match.');
+            }
+
+            socket.leave(playerData.roomCode);
+            activePlayers.delete(session.userId);
+
+            if (playerData.isHost) {
+                activeRooms.delete(playerData.roomCode);
+                io.to(playerData.roomCode).emit('room_error', 'The host left the lobby.');
+            } else if (roomData) {
+                roomData.guestId = null;
+                io.to(playerData.roomCode).emit('guest_left');
+            }
         });
 
         socket.on('join_room', code => {

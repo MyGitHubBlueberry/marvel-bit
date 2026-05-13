@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/user-panel.css">
+    <link rel="stylesheet" href="/css/game-panel.css">
     <script src="/socket.io/socket.io.js"></script>
     <script src="/js/main.js" defer></script>
     <title>Main</title>
@@ -18,7 +19,7 @@
         <div class="controls-container">
             <%- include('partials/user-panel', { userName: userName, userAvatarFilename: userAvatarFilename }) %>
 
-            <div id="options">
+            <!-- <div id="options">
                 <button id="host-btn">Host</button>
                 <button id="join-btn">Join</button>
             </div>
@@ -37,7 +38,9 @@
                 <p>Both players are here!</p>
                 <button id="start-game-btn" hidden>Start Game</button>
                 <p id="waiting-msg" hidden>Waiting for host to start...</p>
-            </div>
+            </div> -->
+
+            <%- include('partials/game-panel') %>
         </div>
     </div>
 </body>

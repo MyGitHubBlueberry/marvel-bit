@@ -4,6 +4,30 @@ const join = document.getElementById("join");
 const host = document.getElementById("host");
 const lobby = document.getElementById("lobby");
 
+const crumbMenu = document.getElementById('crumb-menu');
+const crumbSep = document.getElementById('crumb-separator');
+const crumbCurrent = document.getElementById('crumb-current');
+
+crumbMenu.addEventListener('click', () => {
+    if (crumbMenu.classList.contains('breadcrumb-link')) {
+        socket.emit('leave_room');
+        showMainMenu();
+    }
+});
+
+function setBreadcrumb(screen) {
+    if (screen) {
+        crumbMenu.classList.add('breadcrumb-link');
+        crumbSep.hidden = false;
+        crumbCurrent.hidden = false;
+        crumbCurrent.textContent = screen;
+    } else {
+        crumbMenu.classList.remove('breadcrumb-link');
+        crumbSep.hidden = true;
+        crumbCurrent.hidden = true;
+    }
+}
+
 let isHost = false;
 let roomCode = null;
 
@@ -12,6 +36,11 @@ let roomCode = null;
 socket.on('connect', () => {
     socket.emit('check_status');
     console.log('check_status');
+});
+
+socket.on('no_session', () => {
+    const saved = sessionStorage.getItem('screen');
+    if (saved === 'join') showJoinScreen();
 });
 
 socket.on('restore_lobby', data => {
@@ -78,16 +107,21 @@ function showLobby() {
 
     lobby.hidden = false;
 
+    setBreadcrumb('LOBBY');
     document.getElementById("start-game-btn").hidden = !isHost;
     document.getElementById("waiting-msg").hidden = isHost;
 }
+
 function showMainMenu() {
     host.hidden = true;
     join.hidden = true;
     lobby.hidden = true;
 
     options.hidden = false;
+    setBreadcrumb(null);
+    sessionStorage.removeItem('screen');
 }
+
 function showHostScreen(code) {
     join.hidden = true;
     lobby.hidden = true;
@@ -95,21 +129,27 @@ function showHostScreen(code) {
 
     host.hidden = false;
 
+    setBreadcrumb('CREATE ROOM');
     isHost = true;
     const codeEl = document.getElementById("code");
     roomCode = code;
     codeEl.textContent = code;
-    codeEl.addEventListener('click', _ =>
-        navigator.clipboard.writeText(code).then(_ => {
-            alert('Text copied to clipboard');
-        }).catch(err => {
-            alert('Failed to copy: ', err);
-        }));
 }
+
 function showJoinScreen() {
     lobby.hidden = true;
     options.hidden = true;
     host.hidden = true;
 
     join.hidden = false;
+    setBreadcrumb('JOIN');
+    sessionStorage.setItem('screen', 'join');
 }
+
+document.getElementById("code").addEventListener('click', _ => {
+    navigator.clipboard.writeText(document.getElementById("code").textContent).then(_ => {
+            alert('Text copied to clipboard');
+        }).catch(err => {
+            alert('Failed to copy: ', err);
+    });
+});

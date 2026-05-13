@@ -147,6 +147,33 @@ body {
     flex-direction: column;
 }
 
+.menu-btn {
+    display: block;
+    width: 100%;
+    padding: var(--space-md) var(--space-lg);
+    background: linear-gradient(180deg, #3d2575 0%, #2b1a57 100%);
+    color: #fff;
+    font-size: var(--font-size-btn);
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+    border: none;
+
+    box-shadow:
+        0 -3px 0 0 #000,
+        0 3px 0 0 #000,
+        -3px 0 0 0 #000,
+        3px 0 0 0 #000;
+
+    transition: background 0.1s;
+}
+
+.menu-btn:hover,
+.menu-btn:focus {
+    background: linear-gradient(180deg, #5a3fa0 0%, #3d2575 100%);
+    outline: none;
+}
+
 @media (min-width: 1920px) {
     :root {
         --font-size-title: 2.5rem;

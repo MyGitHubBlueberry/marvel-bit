@@ -1,0 +1,33 @@
+<div class="game-container">
+    <div class="window-header">
+        <span id="breadcrumb">
+            <span id="crumb-menu">MENU</span>
+            <span id="crumb-separator" hidden> &rsaquo; </span>
+            <span id="crumb-current" hidden></span>
+        </span>
+    </div>
+
+	<div class="game-container__content">
+        <div id="options">
+            <button id="host-btn" class="menu-btn">Create Room</button>
+            <button id="join-btn" class="menu-btn">Join to Lobby</button>
+        </div>
+        <form id="join" hidden>
+            <label for="code-input">Your friend's code: </label>
+            <input id="code-input" type="text" name="code" placeholder="Input your friend's code here" required>
+            <button type="submit">Join</button>
+        </form>
+        <div id="host" hidden>
+            <h2>Your room code: </h2>
+            <button id="code"></button>
+        </div>
+
+            <div id="lobby" hidden>
+                <h2>Lobby</h2>
+                <p>Both players are here!</p>
+                <button id="start-game-btn" class="pixel-btn" hidden>Start Game</button>
+                <p id="waiting-msg" hidden>Waiting for host to start...</p>
+            </div>
+        </div>
+    </div>
+</div>
