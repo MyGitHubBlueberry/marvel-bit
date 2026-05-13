@@ -1,9 +1,9 @@
 const express = require('express');
 const session = require('express-session');
-const router = require('./router');
+const httpRouter = require('./routes/httpRouter');
 const path = require('path');
 const { createServer } = require('node:http');
-const setupSocket = require('./controller/socketController');
+const setupSocketRouter = require('./routes/socketRouter');
 
 const app = express();
 const server = createServer(app);
@@ -29,9 +29,9 @@ const sessionMiddleware = session({
 
 app.use(sessionMiddleware);
 
-app.use('/', router);
+app.use('/', httpRouter);
 
-setupSocket(server, sessionMiddleware);
+setupSocketRouter(server, sessionMiddleware);
 
 server.listen(8888, () => {
     console.log('http://localhost:8888');

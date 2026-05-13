@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const authController = require('./controller/authController');
-const userController = require('./controller/userController');
+const authController = require('../controller/authController');
+const userController = require('../controller/userController');
 
 const isAuth = (req, res, next) => {
     if (req.session.userId) {
