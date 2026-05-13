@@ -43,8 +43,8 @@ document.getElementById("join-btn").addEventListener('click', _ => {
 
 join.addEventListener('submit', event => {
     event.preventDefault();
-    const code = document.getElementById('code-input').value;
-    socket.emit('join_room', code);
+    const code = document.getElementById('code-input');
+    socket.emit('join_room', code.value);
     code.value = '';
 });
 

@@ -133,6 +133,10 @@ module.exports = function(server, sessionMiddleware) {
             } else {
                 console.log(`User ${session.userId} disconnected from lobby. Waiting 5s...`);
 
+                if (!roomData) {
+                    activePlayers.delete(session.userId);
+                    return;
+                }
                 roomData.disconnectTimer = setTimeout(() => {
                     activePlayers.delete(session.userId);
                     if (playerData.isHost) {
