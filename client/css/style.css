@@ -254,7 +254,6 @@ body {
     --card-color: #3a3277;
     position: relative;
     background: #e6e0f8;
-    border: 3px solid var(--card-color);
     box-shadow:
         0 -3px 0 0 #fff,
         0 3px 0 0 #fff,
@@ -271,19 +270,19 @@ body {
 }
 
 .debug-card.common {
-    --card-color: #9ba3a9;
+    --card-color: #b0b5b9;
 }
 
 .debug-card.rare {
-    --card-color: #4eb3e5;
+    --card-color: #85a7cc;
 }
 
 .debug-card.epic {
-    --card-color: #a155d4;
+    --card-color: #a689ba;
 }
 
 .debug-card.legendary {
-    --card-color: #f2b035;
+    --card-color: #d3b474;
 }
 
 .debug-card-name-wrap {
@@ -305,10 +304,21 @@ body {
 .debug-card-image-wrap {
     width: 100px;
     height: 130px;
-    margin: 6px auto;
+    margin: 12px auto;
+    padding: 4px;
     display: flex;
     justify-content: center;
     align-items: center;
+    border: 3px solid #00000011;
+    box-shadow:
+        0 -3px 0 0 #000,
+        0 3px 0 0 #000,
+        -3px 0 0 0 #000,
+        3px 0 0 0 #000,
+        0 -6px 0 -3px #000,
+        0 6px 0 -3px #000,
+        -6px 0 0 -3px #000,
+        6px 0 0 -3px #000;
 }
 
 .debug-card-image {
