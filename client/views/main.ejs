@@ -19,27 +19,6 @@
         <div class="controls-container">
             <%- include('partials/user-panel', { userName: userName, userAvatarFilename: userAvatarFilename }) %>
 
-            <!-- <div id="options">
-                <button id="host-btn">Host</button>
-                <button id="join-btn">Join</button>
-            </div>
-            <form id="join" hidden>
-                <label for="code-input">Your friend's code: </label>
-                <input id="code-input" type="text" name="code" placeholder="Input your friend's code here" required>
-                <button type="submit">Join</button>
-            </form>
-            <div id="host" hidden>
-                <h2>Your room code: </h2>
-                <button id="code"></button>
-            </div>
-
-            <div id="lobby" hidden>
-                <h2>Lobby</h2>
-                <p>Both players are here!</p>
-                <button id="start-game-btn" hidden>Start Game</button>
-                <p id="waiting-msg" hidden>Waiting for host to start...</p>
-            </div> -->
-
             <%- include('partials/game-panel') %>
         </div>
     </div>

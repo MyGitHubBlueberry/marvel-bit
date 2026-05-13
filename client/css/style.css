@@ -87,12 +87,16 @@ body {
 }
 
 .pixel-input {
-    width: 100%;
+    width: stretch;
+    width: -moz-available;
+    border: 0;
+    outline: 0;
     padding: var(--space-sm) var(--space-xs);
-    border: 3px solid #000;
     background: #fff;
     box-sizing: border-box;
     font-family: inherit;
+    box-shadow: 0 -2px 0 0 black, 0 2px 0 0 black, -2px 0 0 0 black, 2px 0 0 0 black;
+    margin: 2px;
 }
 
 .button-group {
@@ -100,6 +104,11 @@ body {
     gap: var(--gap);
     align-items: center;
     justify-content: space-between;
+}
+
+.btn-container {
+    display: flex;
+    flex-flow: column;
 }
 
 .pixel-btn {
@@ -151,13 +160,12 @@ body {
     display: block;
     width: 100%;
     padding: var(--space-md) var(--space-lg);
-    background: linear-gradient(180deg, #3d2575 0%, #2b1a57 100%);
+    background: #2b1a57;
     color: #fff;
     font-size: var(--font-size-btn);
     line-height: 1.4;
     text-align: left;
     cursor: pointer;
-    border: none;
 
     box-shadow:
         0 -3px 0 0 #000,
@@ -166,12 +174,6 @@ body {
         3px 0 0 0 #000;
 
     transition: background 0.1s;
-}
-
-.menu-btn:hover,
-.menu-btn:focus {
-    background: linear-gradient(180deg, #5a3fa0 0%, #3d2575 100%);
-    outline: none;
 }
 
 @media (min-width: 1920px) {

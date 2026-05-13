@@ -80,6 +80,15 @@ class User extends Model {
 
         return new User(rows[0]);
     }
+
+    static async findById(id) {
+        const [rows] = await pool.query(
+            `SELECT id, login, avatar_path FROM ${this.table} WHERE id = ?`,
+            [id]
+        );
+        if (rows.length === 0) return null;
+        return rows[0];
+    }
 }
 
 module.exports = User;

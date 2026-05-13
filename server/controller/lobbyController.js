@@ -1,8 +1,9 @@
 const { activeRooms, activePlayers } = require('../state');
 const crypto = require('crypto');
+const User = require('../models/user');
 
 module.exports = function(io, socket, session) {
-    socket.on('check_status', _ => {
+    socket.on('check_status', async _ => {
         const playerData = activePlayers.get(session.userId);
         if (!playerData) return socket.emit('no_session');
 
@@ -18,10 +19,23 @@ module.exports = function(io, socket, session) {
 
         if (roomData.status === 'LOBBY') {
             console.log('restoring lobby');
+
+            const toPlayerInfo = row => row ? { name: row.login, avatarFilename: row.avatar_path } : null;
+
+            let opponentInfo = null;
+            if (playerData.isHost && roomData.guestId) {
+                const guestRow = await User.findById(roomData.guestId);
+                opponentInfo = toPlayerInfo(guestRow);
+            } else if (!playerData.isHost) {
+                const hostRow = await User.findById(roomData.hostId);
+                opponentInfo = toPlayerInfo(hostRow);
+            }
+
             socket.emit('restore_lobby', {
                 code: playerData.roomCode,
                 isHost: playerData.isHost,
-                isFull: roomData.guestId !== null
+                isFull: roomData.guestId !== null,
+                opponentInfo
             });
         } else if (roomData.status === 'PLAYING') {
             //todo:
@@ -74,7 +88,7 @@ module.exports = function(io, socket, session) {
         }
     });
 
-    socket.on('join_room', code => {
+    socket.on('join_room', async code => {
         if (!checkExistingPlayer(socket, session.userId, io))
             return;
 
@@ -91,8 +105,21 @@ module.exports = function(io, socket, session) {
         activePlayers.set(session.userId, { roomCode: code, isHost: false });
 
         socket.join(code);
-        io.to(code).emit('lobby_full');
+
+        const [hostRow, guestRow] = await Promise.all([
+            User.findById(roomData.hostId),
+            User.findById(session.userId)
+        ]);
+
+        const toPlayerInfo = row => row ? { name: row.login, avatarFilename: row.avatar_path } : null;
+
+        io.to(code).emit('lobby_full', {
+            host: toPlayerInfo(hostRow),
+            guest: toPlayerInfo(guestRow)
+        });
     });
+
+    
 };
 
 function checkExistingPlayer(socket, userId, io) {

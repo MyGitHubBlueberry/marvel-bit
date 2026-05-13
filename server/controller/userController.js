@@ -1,5 +1,7 @@
 const User = require('../models/user');
 const { ValidationError } = require('../model');
+const { activeRooms, activePlayers } = require('../state');
+const { getIO } = require('../io');
 
 const userController = {
     getMainPage: async (req, res) => {
@@ -21,6 +23,28 @@ const userController = {
     },
 
     postLogout: (req, res) => {
+        const userId = req.session.userId;
+
+        if (userId) {
+            const playerData = activePlayers.get(userId);
+            if (playerData) {
+                const io = getIO();
+                const roomData = activeRooms.get(playerData.roomCode);
+
+                if (roomData && roomData.status === 'LOBBY' && io) {
+                    if (playerData.isHost) {
+                        activeRooms.delete(playerData.roomCode);
+                        io.to(playerData.roomCode).emit('room_error', 'The host left the lobby.');
+                    } else {
+                        roomData.guestId = null;
+                        io.to(playerData.roomCode).emit('guest_left');
+                    }
+                }
+
+                activePlayers.delete(userId);
+            }
+        }
+
         req.session.destroy(err => {
             if (err) {
                 console.error('Logout Error:', err);

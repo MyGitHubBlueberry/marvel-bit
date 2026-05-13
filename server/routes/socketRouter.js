@@ -1,11 +1,14 @@
 const { Server } = require('socket.io');
 const { activeRooms, activePlayers } = require('../state');
 const setupLobbyController = require('../controller/lobbyController');
+const { setIO } = require('../io');
 
 module.exports = function(server, sessionMiddleware) {
     const io = new Server(server, {
         connectionStateRecovery: {}
     });
+
+    setIO(io);
 
     io.engine.use(sessionMiddleware);
 

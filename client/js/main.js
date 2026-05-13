@@ -15,6 +15,10 @@ crumbMenu.addEventListener('click', () => {
     }
 });
 
+document.querySelector('form[action="/logout"]')?.addEventListener('submit', () => {
+    sessionStorage.clear();
+});
+
 function setBreadcrumb(screen) {
     if (screen) {
         crumbMenu.classList.add('breadcrumb-link');
@@ -40,16 +44,23 @@ socket.on('connect', () => {
 
 socket.on('no_session', () => {
     const saved = sessionStorage.getItem('screen');
-    if (saved === 'join') showJoinScreen();
+    if (saved === 'join') {
+        showJoinScreen();
+    } else {
+        showMainMenu();
+    }
 });
 
 socket.on('restore_lobby', data => {
     isHost = data.isHost;
     roomCode = data.code;
-    if (isHost && !data.isFull) {
+    if (isHost) {
         showHostScreen(roomCode);
+        if (data.isFull && data.opponentInfo) {
+            showOpponentOnHostScreen(data.opponentInfo);
+        }
     } else {
-        showLobby();
+        showLobby(data.opponentInfo);
     }
 });
 
@@ -72,19 +83,31 @@ document.getElementById("join-btn").addEventListener('click', _ => {
 
 join.addEventListener('submit', event => {
     event.preventDefault();
-    const code = document.getElementById('code-input');
-    socket.emit('join_room', code.value);
-    code.value = '';
+    const codeInput = document.getElementById('code-input');
+    const code = codeInput.value.trim();
+    if (!code) return;
+    isHost = false;
+    roomCode = code;
+
+    socket.emit('join_room', code);
+    codeInput.value = '';
 });
 
-socket.on('lobby_full', _ => {
-    showLobby();
+socket.on('lobby_full', data => {
+    if (isHost) {
+        showOpponentOnHostScreen(data.guest);
+    } else {
+        showLobby(data.host);
+    }
 });
 
 socket.on('guest_left', () => {
-    document.getElementById("start-game-btn").hidden = true;
-    document.getElementById("waiting-msg").innerText = "Guest disconnected. Waiting for a new player...";
-    document.getElementById("waiting-msg").hidden = false;
+    const opponentSlot = document.getElementById('opponent-slot');
+    opponentSlot.innerHTML = '';
+    opponentSlot.hidden = true;
+    document.getElementById('start-game-btn').hidden = true;
+    const waitingText = document.getElementById('host-waiting-text');
+    waitingText.hidden = false;
 });
 
 socket.on('join_error', error => {
@@ -96,11 +119,14 @@ socket.on('error_msg', error => {
 });
 
 socket.on('room_error', error => {
-    alert(error);
+    if (!isHost) {
+        alert(error);
+    }
+
     showMainMenu();
 });
 
-function showLobby() {
+function showLobby(hostInfo) {
     options.hidden = true;
     host.hidden = true;
     join.hidden = true;
@@ -108,14 +134,22 @@ function showLobby() {
     lobby.hidden = false;
 
     setBreadcrumb('LOBBY');
-    document.getElementById("start-game-btn").hidden = !isHost;
-    document.getElementById("waiting-msg").hidden = isHost;
+
+    if (hostInfo) {
+        const hostSlot = document.getElementById('host-slot');
+        hostSlot.innerHTML = '';
+        hostSlot.appendChild(buildPlayerPanel(hostInfo.name, hostInfo.avatarFilename));
+    }
+
+    document.getElementById('waiting-msg').hidden = false;
 }
 
 function showMainMenu() {
     host.hidden = true;
     join.hidden = true;
     lobby.hidden = true;
+
+    isHost = false;
 
     options.hidden = false;
     setBreadcrumb(null);
@@ -134,6 +168,12 @@ function showHostScreen(code) {
     const codeEl = document.getElementById("code");
     roomCode = code;
     codeEl.textContent = code;
+
+    const opponentSlot = document.getElementById('opponent-slot');
+    opponentSlot.innerHTML = '';
+    opponentSlot.hidden = true;
+    document.getElementById('host-waiting-text').hidden = false;
+    document.getElementById('start-game-btn').hidden = true;
 }
 
 function showJoinScreen() {
@@ -146,10 +186,78 @@ function showJoinScreen() {
     sessionStorage.setItem('screen', 'join');
 }
 
+function buildPlayerPanel(name, avatarFilename) {
+    const panel = document.createElement('div');
+    panel.className = 'user-panel opponent-panel';
+
+    const avatarDiv = document.createElement('div');
+    avatarDiv.className = 'user-panel__avatar';
+    if (avatarFilename) {
+        const img = document.createElement('img');
+        img.src = `/public/dynamic/avatars/${avatarFilename}`;
+        img.alt = `${name}'s avatar`;
+        avatarDiv.appendChild(img);
+    } else {
+        const placeholder = document.createElement('div');
+        placeholder.className = 'user-panel__avatar--placeholder';
+        placeholder.textContent = name && name.length ? name[0].toUpperCase() : '?';
+        avatarDiv.appendChild(placeholder);
+    }
+
+    const infoDiv = document.createElement('div');
+    infoDiv.className = 'user-panel__info';
+    const nameEl = document.createElement('h3');
+    nameEl.className = 'user-panel__name';
+    nameEl.textContent = name;
+    infoDiv.appendChild(nameEl);
+
+    panel.appendChild(avatarDiv);
+    panel.appendChild(infoDiv);
+    return panel;
+}
+
+function showOpponentOnHostScreen(guestInfo) {
+    const opponentSlot = document.getElementById('opponent-slot');
+    opponentSlot.innerHTML = '';
+    opponentSlot.appendChild(buildPlayerPanel(guestInfo.name, guestInfo.avatarFilename));
+    opponentSlot.hidden = false;
+    document.getElementById('host-waiting-text').hidden = true;
+    document.getElementById('start-game-btn').hidden = false;
+}
+
 document.getElementById("code").addEventListener('click', _ => {
     navigator.clipboard.writeText(document.getElementById("code").textContent).then(_ => {
             alert('Text copied to clipboard');
         }).catch(err => {
             alert('Failed to copy: ', err);
     });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const waitingEl1 = document.getElementById('host-waiting-text');
+    const waitingEl2 = document.getElementById('waiting-msg');
+
+    if (!waitingEl1 || !waitingEl2) return;
+
+    const original1 = waitingEl1.textContent.replace(/\.+$/, '');
+    const original2 = waitingEl2.textContent.replace(/\.+$/, '');
+    let dots = 0;
+    const maxDots = 3;
+    const interval = 400;
+
+    const timer = setInterval(() => {
+        if (waitingEl1.hidden && waitingEl2.hidden) return;
+        dots = (dots + 1) % (maxDots + 1);
+        waitingEl1.textContent = original1 + '.'.repeat(dots);
+        waitingEl2.textContent = original2 + '.'.repeat(dots);
+    }, interval);
+
+    const observer = new MutationObserver(() => {
+        if (!document.body.contains(waitingEl1) && !document.body.contains(waitingEl2)) {
+            clearInterval(timer);
+            observer.disconnect();
+        }
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
 });

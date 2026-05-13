@@ -8,26 +8,33 @@
     </div>
 
 	<div class="game-container__content">
-        <div id="options">
+        <div id="options" hidden>
             <button id="host-btn" class="menu-btn">Create Room</button>
             <button id="join-btn" class="menu-btn">Join to Lobby</button>
         </div>
+
         <form id="join" hidden>
-            <label for="code-input">Your friend's code: </label>
-            <input id="code-input" type="text" name="code" placeholder="Input your friend's code here" required>
-            <button type="submit">Join</button>
+            <div class="input-group">
+                <label for="code-input">Your friend's code:</label>
+                <input id="code-input" class="pixel-input" type="text" name="code" placeholder="Input your friend's code here" required>
+            </div>
+            <button type="submit" class="pixel-btn">Join</button>
         </form>
+
         <div id="host" hidden>
-            <h2>Your room code: </h2>
-            <button id="code"></button>
+            <p class="panel-label">Your room code:</p>
+            <button id="code" class="pixel-btn code-btn"></button>
+            <hr style="height: 4px; background: black; margin: 20px 0;">
+            <div id="opponent-slot" hidden></div>
+            <p id="host-waiting-text">Waiting for opponent...</p>
+            <div class="btn-container">
+                <button id="start-game-btn" class="pixel-btn" hidden>Start Game</button>
+            </div>
         </div>
 
-            <div id="lobby" hidden>
-                <h2>Lobby</h2>
-                <p>Both players are here!</p>
-                <button id="start-game-btn" class="pixel-btn" hidden>Start Game</button>
-                <p id="waiting-msg" hidden>Waiting for host to start...</p>
-            </div>
+        <div id="lobby" hidden>
+            <div id="host-slot"></div>
+            <p id="waiting-msg">Waiting for host to start...</p>
         </div>
     </div>
 </div>

@@ -14,7 +14,7 @@
 
 #crumb-separator,
 #crumb-current {
-    color: #c9b8ff;
+    color: white;
 }
 
 .game-container{
@@ -45,11 +45,44 @@
     gap: 20px;
 }
 
-#host button#code{
-    min-width: 9rem;
-    text-align: center;
+#join {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
 }
 
-#join input.pixel-input{
-    margin-top: 6px;
+#join .input-group {
+    margin-bottom: 0;
+}
+
+.panel-label {
+    font-size: var(--font-size-xs);
+    color: #2b1a57;
+    margin: 0 0 var(--space-xs) 0;
+}
+
+.code-btn {
+    min-width: 9rem;
+    text-align: center;
+    letter-spacing: 0.05em;
+}
+
+#host-waiting-text,
+#waiting-msg {
+    font-size: var(--font-size-xs);
+    color: #5a448e;
+    margin: 1rem 0 0 0;
+}
+
+#opponent-slot {
+    margin-bottom: 20px;
+}
+
+.opponent-panel {
+    margin: 4px;
+    box-shadow: 0 -4px 0 0 black, 
+                0 4px 0 0 black, 
+                -4px 0 0 0 black, 
+                4px 0 0 0 black;
+    background: linear-gradient(180deg, rgba(230,220,255,0.95), rgba(210,195,255,0.95));
 }
