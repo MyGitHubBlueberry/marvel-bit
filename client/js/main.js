@@ -7,6 +7,8 @@ const lobby = document.getElementById("lobby");
 let isHost = false;
 let roomCode = null;
 
+//todo: remplace alerts with timeout messages
+
 document.getElementById("host-btn").addEventListener('click', _ => {
     socket.emit('create_room');
 });
@@ -20,11 +22,9 @@ socket.on('room_created', (code) => {
     codeEl.textContent = code;
     codeEl.addEventListener('click', _ =>
         navigator.clipboard.writeText(code).then(_ => {
-            //todo: display message with timeout
-            console.log('Text copied to clipboard');
+            alert('Text copied to clipboard');
         }).catch(err => {
-            //todo: display message with timeout
-            console.error('Failed to copy: ', err);
+            alert('Failed to copy: ', err);
         }));
 });
 
@@ -40,11 +40,7 @@ join.addEventListener('submit', event => {
     code.value = '';
 });
 
-socket.on('join_error', error => {
-    alert(error);
-});
-
-socket.on('ready_to_start', _ => {
+socket.on('lobby_full', _ => {
     host.hidden = true;
     join.hidden = true;
     lobby.hidden = false;
@@ -53,4 +49,26 @@ socket.on('ready_to_start', _ => {
     } else {
         document.getElementById("waiting-msg").hidden = false;
     }
+});
+
+socket.on('guest_left', () => {
+    document.getElementById("start-game-btn").hidden = true;
+    document.getElementById("waiting-msg").innerText = "Guest disconnected. Waiting for a new player...";
+    document.getElementById("waiting-msg").hidden = false;
+});
+
+socket.on('join_error', error => {
+    alert(error);
+});
+
+socket.on('error_msg', error => {
+    alert(error);
+});
+
+socket.on('room_error', error => {
+    alert(error);
+    options.hidden = false;
+    join.hidden = true;
+    host.hidden = true;
+    lobby.hidden = true;
 });

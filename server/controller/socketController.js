@@ -1,6 +1,9 @@
 const { Server } = require('socket.io');
 
-module.exports = function (server, sessionMiddleware) {
+const activeRooms = new Map();
+const activePlayers = new Map();
+
+module.exports = function(server, sessionMiddleware) {
     const io = new Server(server);
 
     io.engine.use(sessionMiddleware);
@@ -16,27 +19,82 @@ module.exports = function (server, sessionMiddleware) {
         }
 
         socket.on('create_room', _ => {
+            if (!checkExistingPlayer(socket, session.userId, io))
+                return;
+
             let code;
             do {
-                code = crypto.randomUUID().split('-')[0]; //todo: change to something simpler?
+                code = crypto.randomUUID().split('-')[0];
             } while (io.sockets.adapter.rooms.get(code)); // regenerate if room exists
+
+            activeRooms.set(code, {
+                hostId: session.userId,
+                guestId: null,
+                status: 'LOBBY'
+            });
+
+            activePlayers.set(session.userId, {
+                roomCode: code,
+                isHost: true
+            });
+
             socket.join(code);
             socket.emit('room_created', code);
         });
 
         socket.on('join_room', code => {
-            const room = io.sockets.adapter.rooms.get(code);
-            console.log(io.sockets.adapter.rooms);
-            if (!room)
+            if (!checkExistingPlayer(socket, session.userId, io)) 
+                return;
+
+            const roomData = activeRooms.get(code);
+
+            if (!roomData) 
                 return socket.emit('join_error', "Room doesn't exist");
-            if (room.size >= 2)
+            if (roomData.status === 'PLAYING')
+                return socket.emit('join_error', "This match is already in progress!");
+            if (roomData.guestId) 
                 return socket.emit('join_error', "Room is full");
+
+            roomData.guestId = session.userId;
+            activePlayers.set(session.userId, { roomCode: code, isHost: false });
+
             socket.join(code);
-            io.to(code).emit('ready_to_start');
+            io.to(code).emit('lobby_full');
         });
 
         socket.on('disconnect', _ => {
             console.log('user disconnected');
+            const playerData = activePlayers.get(session.userId);
+            if (playerData) {
+                activeRooms.delete(playerData.roomCode);
+                activePlayers.delete(session.userId);
+            }
         });
     });
+}
+
+function checkExistingPlayer(socket, userId, io) {
+    console.log('id ', userId);
+    if (!activePlayers.has(userId))
+        return true;
+
+    const playerData = activePlayers.get(userId);
+    const roomData = activeRooms.get(playerData.roomCode);
+
+    if (roomData && roomData.status === 'PLAYING') {
+        socket.emit('error_msg', 'You are already in an active match in another tab!');
+        return false;
+    }
+
+    socket.leave(playerData.roomCode);
+    activePlayers.delete(userId);
+
+    if (playerData.isHost) {
+        activeRooms.delete(playerData.roomCode);
+        io.to(playerData.roomCode).emit('room_error', 'The host left the lobby.');
+    } else if (roomData) {
+        io.to(playerData.roomCode).emit('guest_left');
+        roomData.guestId = null;
+    }
+    return true;
 }
