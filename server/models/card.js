@@ -1,5 +1,4 @@
 const { Model, ValidationError } = require('../model');
-const pool = require('../db/db');
 
 class Card extends Model {
     static table = 'cards';
@@ -64,3 +63,5 @@ class Card extends Model {
         }
     }
 }
+
+module.exports = Card;

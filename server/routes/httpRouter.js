@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const authController = require('../controller/authController');
 const userController = require('../controller/userController');
+const cardController = require('../controller/cardController');
 
 const isAuth = (req, res, next) => {
     if (req.session.userId) {
@@ -20,6 +21,8 @@ const isGuest = (req, res, next) => {
 };
 
 router.get('/', isAuth, userController.getMainPage);
+router.get('/debug/cards', isAuth, cardController.getDebugPage);
+router.get('/api/cards', isAuth, cardController.getCardsApi);
 
 router.get('/login', isGuest, authController.getLogin);
 router.post('/login', isGuest, authController.postLogin);
