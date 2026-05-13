@@ -22,24 +22,49 @@ module.exports = function(server, sessionMiddleware) {
 
         if (socket.recovered) {
             const playerData = activePlayers.get(session.userId);
-            const roomData = activeRooms.get(playerData.roomCode);
+            if (playerData) {
+                const roomData = activeRooms.get(playerData.roomCode);
 
-            if (roomData && roomData.status === 'PLAYING') {
-                console.log(`User ${session.userId} reconnected!`);
+                if (roomData && roomData.status === 'PLAYING') {
+                    console.log(`User ${session.userId} reconnected!`);
 
-                if (roomData.disconnectTimer) {
-                    clearTimeout(roomData.disconnectTimer);
-                    roomData.disconnectTimer = null;
+                    if (roomData.disconnectTimer) {
+                        clearTimeout(roomData.disconnectTimer);
+                        roomData.disconnectTimer = null;
+                    }
+
+                    socket.to(playerData.roomCode).emit('opponent_returned',
+                        'Opponent returned.');
                 }
-                //todo: send game state?
-                socket.emit('reconnect_success');
-
-                socket.to(playerData.roomCode).emit('opponent_returned',
-                    'Opponent returned.');
-
-                return;
             }
         }
+
+        socket.on('check_status', () => {
+            const playerData = activePlayers.get(session.userId);
+            if (!playerData) return;
+
+            const roomData = activeRooms.get(playerData.roomCode);
+            if (!roomData) return;
+
+            if (roomData.disconnectTimer) {
+                clearTimeout(roomData.disconnectTimer);
+                roomData.disconnectTimer = null;
+            }
+
+            socket.join(playerData.roomCode);
+
+            if (roomData.status === 'LOBBY') {
+                console.log('restoring lobby');
+                socket.emit('restore_lobby', {
+                    code: playerData.roomCode,
+                    isHost: playerData.isHost,
+                    isFull: roomData.guestId !== null
+                });
+            } else if (roomData.status === 'PLAYING') {
+                //todo:
+                // socket.emit('restore_game');
+            }
+        });
 
         socket.on('create_room', _ => {
             if (!checkExistingPlayer(socket, session.userId, io))
@@ -106,17 +131,19 @@ module.exports = function(server, sessionMiddleware) {
                     activePlayers.delete(session.userId);
                 }, 30000);
             } else {
-                activePlayers.delete(session.userId);
+                console.log(`User ${session.userId} disconnected from lobby. Waiting 5s...`);
 
-                if (playerData.isHost) {
-                    activeRooms.delete(playerData.roomCode);
-                    io.to(playerData.roomCode).emit('room_error', 'The host left the lobby.');
-                } else if (roomData) {
-                    roomData.guestId = null;
-                    io.to(playerData.roomCode).emit('guest_left');
-                }
+                roomData.disconnectTimer = setTimeout(() => {
+                    activePlayers.delete(session.userId);
+                    if (playerData.isHost) {
+                        activeRooms.delete(playerData.roomCode);
+                        io.to(playerData.roomCode).emit('room_error', 'The host left the lobby.');
+                    } else if (roomData) {
+                        roomData.guestId = null;
+                        io.to(playerData.roomCode).emit('guest_left');
+                    }
+                }, 5000);
             }
-
         });
     });
 }

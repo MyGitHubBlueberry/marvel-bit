@@ -9,28 +9,36 @@ let roomCode = null;
 
 //todo: remplace alerts with timeout messages
 
+socket.on('connect', () => {
+    socket.emit('check_status');
+    console.log('check_status');
+});
+
+socket.on('restore_lobby', data => {
+    isHost = data.isHost;
+    roomCode = data.code;
+    if (isHost && !data.isFull) {
+        showHostScreen(roomCode);
+    } else {
+        showLobby();
+    }
+});
+
+// TODO: restore game
+// socket.on('restore_game', (gameState) => {
+// Hide menus, show the card table, draw the cards from gameState
+// });
+
 document.getElementById("host-btn").addEventListener('click', _ => {
     socket.emit('create_room');
 });
 
 socket.on('room_created', (code) => {
-    isHost = true;
-    options.hidden = true;
-    host.hidden = false;
-    const codeEl = document.getElementById("code");
-    roomCode = code;
-    codeEl.textContent = code;
-    codeEl.addEventListener('click', _ =>
-        navigator.clipboard.writeText(code).then(_ => {
-            alert('Text copied to clipboard');
-        }).catch(err => {
-            alert('Failed to copy: ', err);
-        }));
+    showHostScreen(code);
 });
 
 document.getElementById("join-btn").addEventListener('click', _ => {
-    options.hidden = true;
-    join.hidden = false;
+    showJoinScreen();
 });
 
 join.addEventListener('submit', event => {
@@ -41,14 +49,7 @@ join.addEventListener('submit', event => {
 });
 
 socket.on('lobby_full', _ => {
-    host.hidden = true;
-    join.hidden = true;
-    lobby.hidden = false;
-    if (isHost) {
-        document.getElementById("start-game-btn").hidden = false;
-    } else {
-        document.getElementById("waiting-msg").hidden = false;
-    }
+    showLobby();
 });
 
 socket.on('guest_left', () => {
@@ -67,8 +68,48 @@ socket.on('error_msg', error => {
 
 socket.on('room_error', error => {
     alert(error);
-    options.hidden = false;
-    join.hidden = true;
-    host.hidden = true;
-    lobby.hidden = true;
+    showMainMenu();
 });
+
+function showLobby() {
+    options.hidden = true;
+    host.hidden = true;
+    join.hidden = true;
+
+    lobby.hidden = false;
+
+    document.getElementById("start-game-btn").hidden = !isHost;
+    document.getElementById("waiting-msg").hidden = isHost;
+}
+function showMainMenu() {
+    host.hidden = true;
+    join.hidden = true;
+    lobby.hidden = true;
+
+    options.hidden = false;
+}
+function showHostScreen(code) {
+    join.hidden = true;
+    lobby.hidden = true;
+    options.hidden = true;
+
+    host.hidden = false;
+
+    isHost = true;
+    const codeEl = document.getElementById("code");
+    roomCode = code;
+    codeEl.textContent = code;
+    codeEl.addEventListener('click', _ =>
+        navigator.clipboard.writeText(code).then(_ => {
+            alert('Text copied to clipboard');
+        }).catch(err => {
+            alert('Failed to copy: ', err);
+        }));
+}
+function showJoinScreen() {
+    lobby.hidden = true;
+    options.hidden = true;
+    host.hidden = true;
+
+    join.hidden = false;
+}
