@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/game.css">
+    <title>Battle – mockup</title>
+</head>
+
+<body>
+    <div class="battle-page">
+
+        <a href="/" class="pixel-btn battle-back-btn">Menu</a>
+
+        <!-- ── Arena ── -->
+        <div class="battle-arena">
+
+            <!-- Opponent zone -->
+            <div class="battle-zone battle-zone--opponent">
+
+                <div class="opp-top-bar">
+                    <div class="battle-player-bar">
+                        <div class="battle-avatar">E</div>
+                        <div class="battle-player-stats">
+                            <span class="battle-stat battle-hp">❤ 14</span>
+                        </div>
+                    </div>
+                    <div class="opp-hand">
+                        <div class="opp-card-back"></div>
+                        <div class="opp-card-back"></div>
+                        <div class="opp-card-back"></div>
+                    </div>
+                </div>
+
+                <!-- Opponent desk -->
+                <div class="battle-desk battle-desk--opponent">
+                    <div class="battle-card">
+                        <span class="battle-card__name"></span>
+                        <span class="battle-card__stats"></span>
+                        <span class="battle-card__cost"></span>
+                    </div>
+                    <div class="battle-card">
+                        <span class="battle-card__name"></span>
+                        <span class="battle-card__stats"></span>
+                        <span class="battle-card__cost"></span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="battle-center">
+                <div class="deck-area">
+                    <div class="deck-container">
+                        <div class="deck-pile">
+                            <div class="deck-card-back"></div>
+                            <div class="deck-card-back"></div>
+                            <div class="deck-card-back deck-card-back--top"></div>
+                        </div>
+                        <span class="deck-count">18 cards left</span>
+                    </div>
+                    <div class="battle-status battle-status--yours">YOUR TURN</div>
+                    <p class="label-time">Time: <span class="timer">24</span></p>
+                </div>
+                <div class="battle-midline"></div>
+            </div>
+
+            <div class="battle-zone battle-zone--self">
+
+                <div class="battle-desk battle-desk--self">
+                    <div class="battle-card battle-card--active">
+                        <span class="battle-card__name"></span>
+                        <span class="battle-card__stats"></span>
+                        <span class="battle-card__cost"></span>
+                    </div>
+                </div>
+
+                <div class="battle-hand">
+                    <div class="battle-card battle-card--hand">
+                        <span class="battle-card__name"></span>
+                        <span class="battle-card__stats"></span>
+                        <span class="battle-card__cost"></span>
+                    </div>
+                    <div class="battle-card battle-card--hand">
+                        <span class="battle-card__name"></span>
+                        <span class="battle-card__stats"></span>
+                        <span class="battle-card__cost"></span>
+                    </div>
+                    <div class="battle-card battle-card--hand">
+                        <span class="battle-card__name"></span>
+                        <span class="battle-card__stats"></span>
+                        <span class="battle-card__cost"></span>
+                    </div>
+                </div>
+
+                <div class="self-bottom-bar">
+                    <div class="battle-player-bar">
+                        <div class="battle-avatar">Y</div>
+                        <div class="battle-player-stats">
+                            <div class="stats">
+                                <span class="battle-stat battle-hp">❤ 20</span>
+                                <span class="battle-stat battle-coin">🪙 12</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="pixel-btn end-turn-btn">End Turn</button>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</body>
+
+</html>
+
