@@ -98,9 +98,15 @@ startGameBtn.addEventListener('click', _ => {
     socket.emit('start_match');
 });
 
-socket.on('match_started', data => {
+socket.on('match_started', _ => {
     //todo: show game screen, hide everything else
-    console.log("Match started. Active Player: ", data.activePlayerId);
+    console.log("Match started.");
+});
+
+socket.on('game_state_update', data => {
+    //todo: show game screen, hide everything else
+    console.log("recieved new data.");
+    console.log(data);
 });
 
 socket.on('lobby_full', data => {

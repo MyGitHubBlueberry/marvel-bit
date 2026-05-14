@@ -1,28 +1,34 @@
 module.exports = class CardInstance {
     constructor(card) {
         this.baseId = card.id;
-        this.name = card.name;
-        this.cost = card.cost;
+        //add uuid if going to use multiple card instances
 
         this.baseHp = card.hp;
         this.baseAtk = card.atk;
         this.baseDef = card.def;
 
-        this.currentHp = card.hp;
-        this.currentAtk = card.atk;
-        this.currentDef = card.def;
+        this.hp = card.hp;
+        this.atk = card.atk;
+        this.def = card.def;
+        this.cost = card.cost;
+
+        this.name = card.name;
+        this.description = card.description;
+        this.pictureUrl = card.picture_path
+            ? `/public/static/heroes/${encodeURIComponent(card.picture_path)}`
+            : null;
 
         this.isDead = false;
         this.hasAttackedThisTurn = false;
     }
 
     takeDamage(rawDamage) {
-        const actualDamage = Math.max(0, rawDamage - this.currentDef);
+        const actualDamage = Math.max(0, rawDamage - this.def);
 
-        this.currentHp -= actualDamage;
+        this.hp -= actualDamage;
 
-        if (this.currentHp <= 0) {
-            this.currentHp = 0;
+        if (this.hp <= 0) {
+            this.hp = 0;
             this.isDead = true;
         }
 
@@ -37,7 +43,7 @@ module.exports = class CardInstance {
             throw new Error(`Dead cards cannot attack.`);
         }
 
-        target.takeDamage(this.currentAtk);
+        target.takeDamage(this.atk);
 
         this.hasAttackedThisTurn = true;
     }

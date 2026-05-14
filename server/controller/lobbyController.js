@@ -38,8 +38,13 @@ module.exports = function(io, socket, session) {
                 opponentInfo
             });
         } else if (roomData.status === 'PLAYING') {
-            //todo:
-            // socket.emit('restore_game');
+            if (roomData.match) {
+                socket.emit('restore_game',
+                    roomData.match.getPublicState(session.userId));
+            } else {
+                socket.emit('room_error',
+                    'Game state lost. Please create a new room.');
+            }
         }
     });
 
@@ -119,7 +124,7 @@ module.exports = function(io, socket, session) {
         });
     });
 
-    
+
 };
 
 function checkExistingPlayer(socket, userId, io) {

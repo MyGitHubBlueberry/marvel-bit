@@ -1,4 +1,5 @@
 const Card = require('../models/card');
+const CardInstance = require('../game/cardInstance');
 
 const cardController = {
     getDebugPage: (req, res) => {

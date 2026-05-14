@@ -23,9 +23,9 @@ module.exports = function(io, socket, session) {
         }
 
         roomData.status = 'PLAYING';
-        io.to(playerData.roomCode).emit('match_started', {
-            activePlayerId: roomData.match.activePlayerId
-        });
+        io.to(playerData.roomCode).emit('match_started');
+
+        broadcastGameState(io, playerData.roomCode);
     });
 
     // todo: socket.on('play_card')
@@ -47,4 +47,33 @@ async function initializeMatch(user1Id, user2Id) {
     match.startTurn();
 
     return match;
+}
+
+function broadcastGameState(io, roomCode) {
+    const roomData = activeRooms.get(roomCode);
+    if (!roomData || !roomData.match) return;
+
+    const socketsInRoom = io.sockets.adapter.rooms.get(roomCode);
+    if (!socketsInRoom) return;
+
+    for (const socketId of socketsInRoom) {
+        const clientSocket = io.sockets.sockets.get(socketId);
+        if (clientSocket && clientSocket.request.session.userId) {
+            const userId = clientSocket.request.session.userId;
+            
+            const personalizedState = getGameStateByUserId(userId);
+            
+            clientSocket.emit('game_state_update', personalizedState);
+        }
+    }
+}
+
+function getGameStateByUserId(userId) {
+    const playerData = activePlayers.get(userId);
+    if (!playerData) return null;
+
+    const roomData = activeRooms.get(playerData.roomCode);
+    if (!roomData || !roomData.match) return null;
+
+    return roomData.match.getPublicState(userId);
 }

@@ -75,4 +75,32 @@ module.exports = class Match {
             ? this.player2 
             : this.player1;
     }
+
+    getPublicState(requestingUserId) {
+        const isPlayer1 = this.player1.userId === requestingUserId;
+        const me = isPlayer1 ? this.player1 : this.player2;
+        const opponent = isPlayer1 ? this.player2 : this.player1;
+
+        return {
+            status: this.status,
+            activePlayerId: this.activePlayerId,
+            myTurn: this.activePlayerId === requestingUserId,
+            
+            me: {
+                userId: me.userId,
+                hp: me.hp,
+                hand: me.hand, 
+                desk: me.desk 
+            },
+            
+            opponent: {
+                userId: opponent.userId,
+                hp: opponent.hp,
+                desk: opponent.desk,
+                handSize: opponent.hand ? opponent.hand.length : 0 
+            },
+
+            cardsLeftInDeck: this.deck.length 
+        };
+    }
 }
