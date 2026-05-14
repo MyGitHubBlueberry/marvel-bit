@@ -28,9 +28,26 @@ module.exports = function(io, socket, session) {
         broadcastGameState(io, playerData.roomCode);
     });
 
-    // todo: socket.on('play_card')
-    // todo: socket.on('attack_card')
-    // todo: socket.on('attack_opponet')
+    socket.on('play_card', data => handlePlayerAction('PLAY_CARD', data));
+    socket.on('attack_card', data => handlePlayerAction('ATTACK_CARD', data));
+    socket.on('attack_opponet', _ => handlePlayerAction('ATTACK_OPPONET'));
+    socket.on('end_turn', () => handleAction('END_TURN'));
+
+    function handlePlayerAction(actionType, payload = {}) {
+        const playerData = activePlayers.get(session.userId);
+        if (!playerData) return;
+
+        const roomData = activeRooms.get(playerData.roomCode);
+        if (!roomData || !roomData.match) return;
+
+        try {
+            roomData.match.handlePlayerAction(session.userId, actionType, payload);
+
+            broadcastGameState(io, playerData.roomCode);
+        } catch (err) {
+            socket.emit('error_msg', err.message);
+        }
+    }
 };
 
 async function initializeMatch(user1Id, user2Id) {
@@ -60,9 +77,9 @@ function broadcastGameState(io, roomCode) {
         const clientSocket = io.sockets.sockets.get(socketId);
         if (clientSocket && clientSocket.request.session.userId) {
             const userId = clientSocket.request.session.userId;
-            
+
             const personalizedState = getGameStateByUserId(userId);
-            
+
             clientSocket.emit('game_state_update', personalizedState);
         }
     }
@@ -77,3 +94,4 @@ function getGameStateByUserId(userId) {
 
     return roomData.match.getPublicState(userId);
 }
+

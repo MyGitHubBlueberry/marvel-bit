@@ -43,6 +43,8 @@ module.exports = class Match {
         } else if (actionType === 'ATTACK_OPPONENT') {
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
             yourCard.attack(opponent);
+        } else if (actionType === 'END_TURN') {
+            this.endTurn();
         }
 
         this.checkWinCondition();
