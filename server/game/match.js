@@ -4,9 +4,9 @@ const assert = require('node:assert');
 module.exports = class Match {
     static MAX_TIMER = 30000;
 
-    constructor(userId1, userId2, deck, onStateUpdate) {
-        this.player1 = new Player(userId1);
-        this.player2 = new Player(userId2);
+    constructor(userId1, name1, avatar1, userId2, name2, avatar2, deck, onStateUpdate) {
+        this.player1 = new Player(userId1, name1, avatar1);
+        this.player2 = new Player(userId2, name2, avatar2);
         this.deck = deck;
         this.activePlayerId = Date.now() % 2
             ? userId1 : userId2;
@@ -18,6 +18,7 @@ module.exports = class Match {
 
     startTurn() {
         const activePlayer = this.getActivePlayer();
+        activePlayer.mana = Player.MAX_MANA;
         activePlayer.desk.forEach(card => card.resetTurn());
         const drawnCardIds = activePlayer.draw(this.deck).map(card => card.baseId);
 
@@ -146,13 +147,18 @@ module.exports = class Match {
 
             me: {
                 userId: me.userId,
+                name: me.name,
+                avatarFilename: me.avatarFilename,
                 hp: me.hp,
+                mana: me.mana,
                 hand: me.hand,
                 desk: me.desk
             },
 
             opponent: {
                 userId: opponent.userId,
+                name: opponent.name,
+                avatarFilename: opponent.avatarFilename,
                 hp: opponent.hp,
                 desk: opponent.desk,
                 handSize: opponent.hand ? opponent.hand.length : 0

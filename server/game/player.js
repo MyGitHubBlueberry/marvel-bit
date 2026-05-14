@@ -6,9 +6,11 @@ module.exports = class Player {
     static MAX_DESK = 3;
     static MAX_MANA = 20;
 
-    constructor(userId) {
+    constructor(userId, name = '', avatarFilename = null) {
         assert.equal(typeof userId, 'number', "userId should be 'number'");
         this.userId = userId;
+        this.name = name;
+        this.avatarFilename = avatarFilename;
         this.hp = Player.MAX_HP;
         this.mana = Player.MAX_MANA;
         this.hand = [];
@@ -36,7 +38,6 @@ module.exports = class Player {
             throw new Error("Can't play this card: not enough mana.");
         this.hand = this.hand.filter(c => c !== card);
         this.mana -= card.cost;
-        this.hand = this.hand.filter(c => c !== card);
         this.desk.push(card);
     }
 

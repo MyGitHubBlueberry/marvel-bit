@@ -5,47 +5,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/cards-debug.css">
     <link rel="stylesheet" href="/css/game.css">
-    <title>Battle – mockup</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <title>Battle</title>
 </head>
 
 <body>
     <div class="battle-page">
+        <div id="game-overlay" class="game-overlay" hidden>
+            <div class="game-overlay__inner">
+                <h2 id="overlay-title"></h2>
+                <p id="overlay-msg"></p>
+                <button class="pixel-btn" id="back-to-menu-btn">Back to Menu</button>
+            </div>
+        </div>
 
-        <a href="/" class="pixel-btn battle-back-btn">Menu</a>
+        <div id="status-msg" class="status-msg" hidden></div>
 
-        <!-- ── Arena ── -->
         <div class="battle-arena">
-
-            <!-- Opponent zone -->
-            <div class="battle-zone battle-zone--opponent">
+            <div class="battle-zone battle-zone--opponent" id="opp-zone">
 
                 <div class="opp-top-bar">
                     <div class="battle-player-bar">
-                        <div class="battle-avatar">E</div>
+                        <div class="battle-avatar" id="opp-avatar">?</div>
                         <div class="battle-player-stats">
-                            <span class="battle-stat battle-hp">❤ 14</span>
+                            <span class="battle-stat battle-hp" id="opp-hp">❤ --</span>
                         </div>
                     </div>
-                    <div class="opp-hand">
-                        <div class="opp-card-back"></div>
-                        <div class="opp-card-back"></div>
-                        <div class="opp-card-back"></div>
-                    </div>
+                    <div class="opp-hand" id="opp-hand"></div>
                 </div>
 
-                <!-- Opponent desk -->
-                <div class="battle-desk battle-desk--opponent">
-                    <div class="battle-card">
-                        <span class="battle-card__name"></span>
-                        <span class="battle-card__stats"></span>
-                        <span class="battle-card__cost"></span>
-                    </div>
-                    <div class="battle-card">
-                        <span class="battle-card__name"></span>
-                        <span class="battle-card__stats"></span>
-                        <span class="battle-card__cost"></span>
-                    </div>
+                <div class="battle-desk battle-desk--opponent" id="opp-desk">
+                    <span class="desk-placeholder">opponent field</span>
                 </div>
 
             </div>
@@ -58,59 +50,47 @@
                             <div class="deck-card-back"></div>
                             <div class="deck-card-back deck-card-back--top"></div>
                         </div>
-                        <span class="deck-count">18 cards left</span>
+                        <span class="deck-count" id="deck-count">-- cards left</span>
                     </div>
-                    <div class="battle-status battle-status--yours">YOUR TURN</div>
-                    <p class="label-time">Time: <span class="timer">24</span></p>
+                    <div class="battle-status battle-status--yours" id="turn-status">...</div>
+                    <p class="label-time">Time: <span class="timer" id="timer">--</span>s</p>
                 </div>
                 <div class="battle-midline"></div>
             </div>
 
             <div class="battle-zone battle-zone--self">
 
-                <div class="battle-desk battle-desk--self">
-                    <div class="battle-card battle-card--active">
-                        <span class="battle-card__name"></span>
-                        <span class="battle-card__stats"></span>
-                        <span class="battle-card__cost"></span>
-                    </div>
+                <div class="battle-desk battle-desk--self" id="self-desk">
+                    <span class="desk-placeholder">your field</span>
                 </div>
 
-                <div class="battle-hand">
-                    <div class="battle-card battle-card--hand">
-                        <span class="battle-card__name"></span>
-                        <span class="battle-card__stats"></span>
-                        <span class="battle-card__cost"></span>
-                    </div>
-                    <div class="battle-card battle-card--hand">
-                        <span class="battle-card__name"></span>
-                        <span class="battle-card__stats"></span>
-                        <span class="battle-card__cost"></span>
-                    </div>
-                    <div class="battle-card battle-card--hand">
-                        <span class="battle-card__name"></span>
-                        <span class="battle-card__stats"></span>
-                        <span class="battle-card__cost"></span>
-                    </div>
-                </div>
+                <div class="battle-hand" id="self-hand"></div>
 
                 <div class="self-bottom-bar">
                     <div class="battle-player-bar">
-                        <div class="battle-avatar">Y</div>
+                        <div class="battle-avatar" id="self-avatar">
+                            <% if (userAvatarFilename) { %>
+                                <img src="/public/dynamic/avatars/<%= userAvatarFilename %>" alt="<%= userName %>">
+                            <% } else { %>
+                                <%= userName[0].toUpperCase() %>
+                            <% } %>
+                        </div>
                         <div class="battle-player-stats">
                             <div class="stats">
-                                <span class="battle-stat battle-hp">❤ 20</span>
-                                <span class="battle-stat battle-coin">🪙 12</span>
+                                <span class="battle-stat battle-hp" id="self-hp">❤ --</span>
+                                <span class="battle-stat battle-coin" id="self-mana">🪙 --</span>
                             </div>
                         </div>
                     </div>
-                    <button class="pixel-btn end-turn-btn">End Turn</button>
+                    <button class="pixel-btn end-turn-btn" id="end-turn-btn" disabled>End Turn</button>
                 </div>
 
             </div>
 
         </div>
     </div>
+
+    <script src="/js/game.js"></script>
 </body>
 
 </html>

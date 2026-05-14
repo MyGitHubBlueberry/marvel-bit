@@ -1,4 +1,5 @@
 const Card = require('../models/card');
+const User = require('../models/user');
 const CardInstance = require('../game/cardInstance');
 const Match = require('../game/match');
 const { activeRooms, activePlayers } = require('../state');
@@ -31,8 +32,27 @@ module.exports = function(io, socket, session) {
 
     socket.on('play_card', data => handlePlayerAction('PLAY_CARD', data));
     socket.on('attack_card', data => handlePlayerAction('ATTACK_CARD', data));
-    socket.on('attack_opponet', _ => handlePlayerAction('ATTACK_OPPONET'));
-    socket.on('end_turn', () => handleAction('END_TURN'));
+    socket.on('attack_opponent', data => handlePlayerAction('ATTACK_OPPONENT', data));
+    socket.on('end_turn', () => handlePlayerAction('END_TURN'));
+
+    socket.on('leave_game', () => {
+        const playerData = activePlayers.get(session.userId);
+        if (!playerData) return;
+
+        const roomData = activeRooms.get(playerData.roomCode);
+        if (roomData) {
+            if (roomData.match && roomData.match.status === 'ONGOING') {
+                io.to(playerData.roomCode).emit('match_forfeited', 'Opponent left the game.');
+            }
+            activeRooms.delete(playerData.roomCode);
+
+            // Clean up the other player too
+            const otherUserId = playerData.isHost ? roomData.guestId : roomData.hostId;
+            if (otherUserId) activePlayers.delete(otherUserId);
+        }
+
+        activePlayers.delete(session.userId);
+    });
 
     function handlePlayerAction(actionType, payload = {}) {
         const playerData = activePlayers.get(session.userId);
@@ -52,16 +72,23 @@ module.exports = function(io, socket, session) {
 };
 
 async function initializeMatch(user1Id, user2Id, callback) {
-    const dbCards = await Card.findAll();
-    const sharedDeck = dbCards.map(dbCard => new CardInstance(dbCard));
+    const [dbCards, user1, user2] = await Promise.all([
+        Card.findAll(),
+        User.findById(user1Id),
+        User.findById(user2Id)
+    ]);
 
+    const sharedDeck = dbCards.map(dbCard => new CardInstance(dbCard));
     sharedDeck.sort(() => Math.random() - 0.5);
 
-    const match = new Match(user1Id, user2Id, sharedDeck, callback);
+    const match = new Match(
+        user1Id, user1.login, user1.avatar_path,
+        user2Id, user2.login, user2.avatar_path,
+        sharedDeck, callback
+    );
 
     match.player1.draw(match.deck);
     match.player2.draw(match.deck);
-
     match.startTurn();
 
     return match;

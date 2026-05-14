@@ -1,7 +1,7 @@
 module.exports = class CardInstance {
     constructor(card) {
+        this.id = card.id;
         this.baseId = card.id;
-        //add uuid if going to use multiple card instances
 
         this.baseHp = card.hp;
         this.baseAtk = card.atk;

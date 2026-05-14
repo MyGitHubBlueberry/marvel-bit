@@ -65,10 +65,8 @@ socket.on('restore_lobby', data => {
     }
 });
 
-// TODO: restore game
-// socket.on('restore_game', (gameState) => {
-// Hide menus, show the card table, draw the cards from gameState
-// });
+// restore_game / game_update are handled in game.js (on the /game page)
+// socket.on('restore_game', ...) — no-op here
 
 document.getElementById("host-btn").addEventListener('click', _ => {
     socket.emit('create_room');
@@ -99,36 +97,10 @@ startGameBtn.addEventListener('click', _ => {
 });
 
 socket.on('match_started', _ => {
-    //todo: show game screen, hide everything else
-    console.log("Match started.");
+    window.location.href = '/game';
 });
 
-socket.on('game_update', data => {
-    const { event, state } = data;
-    console.log("recieved new data.");
-    console.log(data);
-
-    //todo:
-    if (event) {
-        switch(event.action) {
-            case 'CARD_PLAYED':
-                console.log('card was played');
-                break;
-            case 'CARD_ATTACKED':
-                console.log('card was attacked');
-                break;
-            case 'CARD_DRAWN':
-                console.log('card was drawn');
-                break;
-            case 'TURN_ENDED':
-                console.log('new turn');
-                break;
-            case 'GAME_OVER':
-                console.log('game ended');
-                break;
-        }
-    }
-});
+// game_update is handled in game.js
 
 socket.on('lobby_full', data => {
     if (isHost) {

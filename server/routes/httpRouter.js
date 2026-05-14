@@ -21,6 +21,7 @@ const isGuest = (req, res, next) => {
 };
 
 router.get('/', isAuth, userController.getMainPage);
+router.get('/game', isAuth, userController.getGamePage);
 router.get('/debug/cards', isAuth, cardController.getDebugPage);
 router.get('/api/cards', isAuth, cardController.getCardsApi);
 

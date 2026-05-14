@@ -29,9 +29,9 @@ module.exports = function(server, sessionMiddleware) {
                 if (roomData && roomData.status === 'PLAYING') {
                     console.log(`User ${session.userId} reconnected!`);
 
-                    if (roomData.disconnectTimer) {
-                        clearTimeout(roomData.disconnectTimer);
-                        roomData.disconnectTimer = null;
+                    if (playerData.disconnectTimer) {
+                        clearTimeout(playerData.disconnectTimer);
+                        playerData.disconnectTimer = null;
                     }
 
                     socket.to(playerData.roomCode).emit('opponent_returned',
@@ -51,10 +51,10 @@ module.exports = function(server, sessionMiddleware) {
             if (roomData && roomData.status === 'PLAYING') {
                 console.log(`User ${session.userId} disconnected. Starting 30s grace period...`);
 
-                io.to(playerData.roomCode).emit('opponent_disconnected',
+                socket.to(playerData.roomCode).emit('opponent_disconnected',
                     'Opponent lost connection. Waiting for them to return...');
 
-                roomData.disconnectTimer = setTimeout(() => {
+                playerData.disconnectTimer = setTimeout(() => {
                     console.log(`User ${session.userId} failed to return. Forfeiting match.`);
 
                     io.to(playerData.roomCode).emit('match_forfeited',
@@ -70,7 +70,7 @@ module.exports = function(server, sessionMiddleware) {
                     activePlayers.delete(session.userId);
                     return;
                 }
-                roomData.disconnectTimer = setTimeout(() => {
+                playerData.disconnectTimer = setTimeout(() => {
                     activePlayers.delete(session.userId);
                     if (playerData.isHost) {
                         activeRooms.delete(playerData.roomCode);

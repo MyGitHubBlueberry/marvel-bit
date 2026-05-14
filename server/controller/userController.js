@@ -22,6 +22,19 @@ const userController = {
         }
     },
 
+    getGamePage: async (req, res) => {
+        try {
+            const user = await User.find(req.session.userId);
+            res.render('game', {
+                userName: user.login,
+                userAvatarFilename: user.avatar_path
+            });
+        } catch (err) {
+            console.error('Game page error:', err);
+            res.redirect('/');
+        }
+    },
+
     postLogout: (req, res) => {
         const userId = req.session.userId;
 

@@ -8,11 +8,14 @@ module.exports = function(io, socket, session) {
         if (!playerData) return socket.emit('no_session');
 
         const roomData = activeRooms.get(playerData.roomCode);
-        if (!roomData) return;
+        if (!roomData) {
+            activePlayers.delete(session.userId);
+            return socket.emit('no_session');
+        }
 
-        if (roomData.disconnectTimer) {
-            clearTimeout(roomData.disconnectTimer);
-            roomData.disconnectTimer = null;
+        if (playerData.disconnectTimer) {
+            clearTimeout(playerData.disconnectTimer);
+            playerData.disconnectTimer = null;
         }
 
         socket.join(playerData.roomCode);
@@ -38,7 +41,13 @@ module.exports = function(io, socket, session) {
                 opponentInfo
             });
         } else if (roomData.status === 'PLAYING') {
+            if (playerData.disconnectTimer) {
+                clearTimeout(playerData.disconnectTimer);
+                playerData.disconnectTimer = null;
+            }
+
             if (roomData.match) {
+                socket.to(playerData.roomCode).emit('opponent_returned', 'Opponent returned.');
                 socket.emit('restore_game',
                     roomData.match.getPublicState(session.userId));
             } else {
