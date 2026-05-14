@@ -103,10 +103,31 @@ socket.on('match_started', _ => {
     console.log("Match started.");
 });
 
-socket.on('game_state_update', data => {
-    //todo: show game screen, hide everything else
+socket.on('game_update', data => {
+    const { event, state } = data;
     console.log("recieved new data.");
     console.log(data);
+
+    //todo:
+    if (event) {
+        switch(event.action) {
+            case 'CARD_PLAYED':
+                console.log('card was played');
+                break;
+            case 'CARD_ATTACKED':
+                console.log('card was attacked');
+                break;
+            case 'CARD_DRAWN':
+                console.log('card was drawn');
+                break;
+            case 'TURN_ENDED':
+                console.log('new turn');
+                break;
+            case 'GAME_OVER':
+                console.log('game ended');
+                break;
+        }
+    }
 });
 
 socket.on('lobby_full', data => {

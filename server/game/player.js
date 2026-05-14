@@ -16,10 +16,14 @@ module.exports = class Player {
     }
 
     draw(deck) {
+        let cards = [];
         while (deck.length !== 0
             && this.hand.length < Player.MAX_HAND) {
-            this.hand.push(deck.pop());
+            let card = deck.pop()
+            cards.push(card)
+            this.hand.push(card);
         }
+        return cards;
     }
 
     playCardToDesk(cardId) {

@@ -17,7 +17,7 @@ module.exports = function(io, socket, session) {
 
         try {
             roomData.match = await initializeMatch(roomData.hostId, roomData.guestId,
-                _ => broadcastGameState(io, playerData.roomCode));
+                eventData => broadcastGameState(io, playerData.roomCode, eventData));
         } catch (err) {
             console.error(err.message);
             return socket.emit('error_msg', 'Server error. Failed to start the game.');
@@ -42,9 +42,9 @@ module.exports = function(io, socket, session) {
         if (!roomData || !roomData.match) return;
 
         try {
-            roomData.match.handlePlayerAction(session.userId, actionType, payload);
+            const eventData = roomData.match.handlePlayerAction(session.userId, actionType, payload);
 
-            broadcastGameState(io, playerData.roomCode);
+            broadcastGameState(io, playerData.roomCode, eventData);
         } catch (err) {
             socket.emit('error_msg', err.message);
         }
@@ -67,7 +67,7 @@ async function initializeMatch(user1Id, user2Id, callback) {
     return match;
 }
 
-function broadcastGameState(io, roomCode) {
+function broadcastGameState(io, roomCode, eventData = null) {
     const roomData = activeRooms.get(roomCode);
     if (!roomData || !roomData.match) return;
 
@@ -81,7 +81,10 @@ function broadcastGameState(io, roomCode) {
 
             const personalizedState = getGameStateByUserId(userId);
 
-            clientSocket.emit('game_state_update', personalizedState);
+            clientSocket.emit('game_update', {
+                event: eventData,
+                state: personalizedState
+            });
         }
     }
 }

@@ -8,7 +8,7 @@ module.exports = class Match {
         this.player1 = new Player(userId1);
         this.player2 = new Player(userId2);
         this.deck = deck;
-        this.activePlayerId = Date.now() % 2 
+        this.activePlayerId = Date.now() % 2
             ? userId1 : userId2;
         this.status = 'ONGOING';
         this.turnTimer = null;
@@ -19,12 +19,30 @@ module.exports = class Match {
     startTurn() {
         const activePlayer = this.getActivePlayer();
         activePlayer.desk.forEach(card => card.resetTurn());
-        activePlayer.draw(this.deck);
+        const drawnCardIds = activePlayer.draw(this.deck).map(card => card.baseId);
 
         clearTimeout(this.turnTimer);
-        this.turnTimer = setTimeout(_ => this.endTurn(), Match.MAX_TIMER);
+        this.turnTimer = setTimeout(_ => {
+            this.endTurn();
+            this.onStateUpdate({
+                action: 'TURN_ENDED',
+                animationData: {
+                    newActivePlayerId: this.activePlayerId,
+                    isTurnTimeEnded: true
+                }
+            });
+        }, Match.MAX_TIMER);
 
-        this.onStateUpdate();
+        if (drawnCardIds.length === 0) 
+            return;
+
+        this.onStateUpdate({
+            action: 'CARD_DRAWN',
+            animationData: {
+                drawerId: this.activePlayerId,
+                drawnCardIds
+            }
+        });
     }
 
     handlePlayerAction(userId, actionType, payload) {
@@ -34,22 +52,56 @@ module.exports = class Match {
         const player = this.getActivePlayer();
         const opponent = this.getOpponent();
 
+        let eventData = null;
+
         if (actionType === 'PLAY_CARD') {
             player.playCardToDesk(payload.cardId);
+            eventData = {
+                action: 'CARD_PLAYED',
+                animation_data: {
+                    ownerId: userId,
+                    cardId: payload.cardId
+                }
+            };
         }
         else if (actionType === 'ATTACK_CARD') {
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
             const targetCard = opponent.getCardFromDesk(payload.targetCardId);
             yourCard.attack(targetCard);
+            eventData = {
+                action: 'CARD_ATTACKED',
+                animationData: {
+                    attackerCardId: payload.attackerCardId,
+                    targetCardId: payload.targetCardId,
+                    isTargetDead: targetCard.isDead
+                }
+            };
             opponent.desk = opponent.desk.filter(card => !card.isDead);
         } else if (actionType === 'ATTACK_OPPONENT') {
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
             yourCard.attack(opponent);
+            eventData = {
+                action: 'OPPONENT_ATTACKED',
+                animationData: {
+                    attackerId: userId,
+                    targetId: opponent.userId,
+                    isTargetDead: player.hp === 0
+                }
+            };
         } else if (actionType === 'END_TURN') {
             this.endTurn();
+            eventData = {
+                action: 'TURN_ENDED',
+                animationData: {
+                    newActivePlayerId: this.activePlayerId,
+                    isTurnTimeEnded: false
+                }
+            };
         }
 
         this.checkWinCondition();
+
+        return eventData;
     }
 
     endTurn() {
@@ -70,14 +122,14 @@ module.exports = class Match {
     }
 
     getActivePlayer() {
-        return this.activePlayerId === this.player1.userId 
-            ? this.player1 
+        return this.activePlayerId === this.player1.userId
+            ? this.player1
             : this.player2;
     }
 
     getOpponent() {
-        return this.activePlayerId === this.player1.userId 
-            ? this.player2 
+        return this.activePlayerId === this.player1.userId
+            ? this.player2
             : this.player1;
     }
 
@@ -91,22 +143,22 @@ module.exports = class Match {
             winnerId: this.winnerId,
             activePlayerId: this.activePlayerId,
             myTurn: this.activePlayerId === requestingUserId,
-            
+
             me: {
                 userId: me.userId,
                 hp: me.hp,
-                hand: me.hand, 
-                desk: me.desk 
+                hand: me.hand,
+                desk: me.desk
             },
-            
+
             opponent: {
                 userId: opponent.userId,
                 hp: opponent.hp,
                 desk: opponent.desk,
-                handSize: opponent.hand ? opponent.hand.length : 0 
+                handSize: opponent.hand ? opponent.hand.length : 0
             },
 
-            cardsLeftInDeck: this.deck.length 
+            cardsLeftInDeck: this.deck.length
         };
     }
 }
