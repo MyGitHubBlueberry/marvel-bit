@@ -3,6 +3,7 @@ const options = document.getElementById("options");
 const join = document.getElementById("join");
 const host = document.getElementById("host");
 const lobby = document.getElementById("lobby");
+const startGameBtn = document.getElementById('start-game-btn');
 
 const crumbMenu = document.getElementById('crumb-menu');
 const crumbSep = document.getElementById('crumb-separator');
@@ -93,6 +94,15 @@ join.addEventListener('submit', event => {
     codeInput.value = '';
 });
 
+startGameBtn.addEventListener('click', _ => {
+    socket.emit('start_match');
+});
+
+socket.on('match_started', data => {
+    //todo: show game screen, hide everything else
+    console.log("Match started. Active Player: ", data.activePlayerId);
+});
+
 socket.on('lobby_full', data => {
     if (isHost) {
         showOpponentOnHostScreen(data.guest);
@@ -105,7 +115,7 @@ socket.on('guest_left', () => {
     const opponentSlot = document.getElementById('opponent-slot');
     opponentSlot.innerHTML = '';
     opponentSlot.hidden = true;
-    document.getElementById('start-game-btn').hidden = true;
+    startGameBtn.hidden = true;
     const waitingText = document.getElementById('host-waiting-text');
     waitingText.hidden = false;
 });
@@ -173,7 +183,7 @@ function showHostScreen(code) {
     opponentSlot.innerHTML = '';
     opponentSlot.hidden = true;
     document.getElementById('host-waiting-text').hidden = false;
-    document.getElementById('start-game-btn').hidden = true;
+    startGameBtn.hidden = true;
 }
 
 function showJoinScreen() {

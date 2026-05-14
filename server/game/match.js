@@ -3,6 +3,7 @@ const assert = require('node:assert');
 
 module.exports = class Match {
     static MAX_TIMER = 30000;
+
     constructor(userId1, userId2, deck) {
         this.player1 = new Player(userId1);
         this.player2 = new Player(userId2);

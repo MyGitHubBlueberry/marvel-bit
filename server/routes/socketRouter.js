@@ -1,6 +1,7 @@
 const { Server } = require('socket.io');
 const { activeRooms, activePlayers } = require('../state');
 const setupLobbyController = require('../controller/lobbyController');
+const setupGameController = require('../controller/gameController');
 const { setIO } = require('../io');
 
 module.exports = function(server, sessionMiddleware) {
@@ -40,6 +41,7 @@ module.exports = function(server, sessionMiddleware) {
         }
 
         setupLobbyController(io, socket, session);
+        setupGameController(io, socket, session);
 
         socket.on('disconnect', _ => {
             const playerData = activePlayers.get(session.userId);

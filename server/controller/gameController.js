@@ -1,11 +1,36 @@
-const User = require('../models/user');
 const Card = require('../models/card');
 const CardInstance = require('../game/cardInstance');
 const Match = require('../game/match');
-const { ValidationError } = require('../model');
+const { activeRooms, activePlayers } = require('../state');
 
-const gameController = {
-    //todo;
+module.exports = function(io, socket, session) {
+    socket.on('start_match', async _ => {
+        const playerData = activePlayers.get(session.userId);
+        if (!playerData || !playerData.isHost) return;
+
+        const roomData = activeRooms.get(playerData.roomCode);
+
+        if (!roomData || roomData.status === 'PLAYING') return;
+        if (!roomData.guestId) {
+            return socket.emit('error_msg', 'Cannot start the game without an opponent!');
+        }
+
+        try {
+            roomData.match = await initializeMatch(roomData.hostId, roomData.guestId);
+        } catch (err) {
+            console.error(err.message);
+            return socket.emit('error_msg', 'Server error. Failed to start the game.');
+        }
+
+        roomData.status = 'PLAYING';
+        io.to(playerData.roomCode).emit('match_started', {
+            activePlayerId: roomData.match.activePlayerId
+        });
+    });
+
+    // todo: socket.on('play_card')
+    // todo: socket.on('attack_card')
+    // todo: socket.on('attack_opponet')
 };
 
 async function initializeMatch(user1Id, user2Id) {
@@ -16,10 +41,10 @@ async function initializeMatch(user1Id, user2Id) {
 
     const match = new Match(user1Id, user2Id, sharedDeck);
 
-    match.player1.draw(match.sharedDeck);
-    match.player2.draw(match.sharedDeck);
+    match.player1.draw(match.deck);
+    match.player2.draw(match.deck);
 
     match.startTurn();
-}
 
-module.exports = gameController;
+    return match;
+}
