@@ -4,7 +4,7 @@ const assert = require('node:assert');
 module.exports = class Match {
     static MAX_TIMER = 30000;
 
-    constructor(userId1, userId2, deck) {
+    constructor(userId1, userId2, deck, onStateUpdate) {
         this.player1 = new Player(userId1);
         this.player2 = new Player(userId2);
         this.deck = deck;
@@ -12,6 +12,8 @@ module.exports = class Match {
             ? userId1 : userId2;
         this.status = 'ONGOING';
         this.turnTimer = null;
+        this.winnerId = null;
+        this.onStateUpdate = onStateUpdate;
     }
 
     startTurn() {
@@ -22,7 +24,7 @@ module.exports = class Match {
         clearTimeout(this.turnTimer);
         this.turnTimer = setTimeout(_ => this.endTurn(), Match.MAX_TIMER);
 
-        // in controller tell clients which turn it is
+        this.onStateUpdate();
     }
 
     handlePlayerAction(userId, actionType, payload) {
@@ -62,7 +64,8 @@ module.exports = class Match {
         if (this.player1.hp <= 0 || this.player2.hp <= 0) {
             this.status = 'FINISHED';
             clearTimeout(this.turnTimer);
-            // in controller return winner
+
+            this.winnerId = this.player1.hp > 0 ? this.player1.userId : this.player2.userId;
         }
     }
 
@@ -85,6 +88,7 @@ module.exports = class Match {
 
         return {
             status: this.status,
+            winnerId: this.winnerId,
             activePlayerId: this.activePlayerId,
             myTurn: this.activePlayerId === requestingUserId,
             

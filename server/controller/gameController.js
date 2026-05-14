@@ -16,7 +16,8 @@ module.exports = function(io, socket, session) {
         }
 
         try {
-            roomData.match = await initializeMatch(roomData.hostId, roomData.guestId);
+            roomData.match = await initializeMatch(roomData.hostId, roomData.guestId,
+                _ => broadcastGameState(io, playerData.roomCode));
         } catch (err) {
             console.error(err.message);
             return socket.emit('error_msg', 'Server error. Failed to start the game.');
@@ -50,13 +51,13 @@ module.exports = function(io, socket, session) {
     }
 };
 
-async function initializeMatch(user1Id, user2Id) {
+async function initializeMatch(user1Id, user2Id, callback) {
     const dbCards = await Card.findAll();
     const sharedDeck = dbCards.map(dbCard => new CardInstance(dbCard));
 
     sharedDeck.sort(() => Math.random() - 0.5);
 
-    const match = new Match(user1Id, user2Id, sharedDeck);
+    const match = new Match(user1Id, user2Id, sharedDeck, callback);
 
     match.player1.draw(match.deck);
     match.player2.draw(match.deck);
