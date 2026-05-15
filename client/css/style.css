@@ -111,6 +111,10 @@ body {
     flex-flow: column;
 }
 
+.hidden-file-input {
+    display: none;
+}
+
 .pixel-btn {
     margin-left: 2px;
     background: #2b1a57;
