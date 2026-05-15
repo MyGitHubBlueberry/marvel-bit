@@ -65,8 +65,9 @@ socket.on('restore_lobby', data => {
     }
 });
 
-// restore_game / game_update are handled in game.js (on the /game page)
-// socket.on('restore_game', ...) — no-op here
+socket.on('restore_game', () => {
+    window.location.href = '/game';
+});
 
 document.getElementById("host-btn").addEventListener('click', _ => {
     socket.emit('create_room');
@@ -100,8 +101,6 @@ socket.on('match_started', _ => {
     window.location.href = '/game';
 });
 
-// game_update is handled in game.js
-
 socket.on('lobby_full', data => {
     if (isHost) {
         showOpponentOnHostScreen(data.guest);
@@ -117,6 +116,7 @@ socket.on('guest_left', () => {
     startGameBtn.hidden = true;
     const waitingText = document.getElementById('host-waiting-text');
     waitingText.hidden = false;
+    waitingText.removeAttribute('hidden');
 });
 
 socket.on('join_error', error => {
@@ -135,24 +135,6 @@ socket.on('room_error', error => {
     showMainMenu();
 });
 
-function showLobby(hostInfo) {
-    options.hidden = true;
-    host.hidden = true;
-    join.hidden = true;
-
-    lobby.hidden = false;
-
-    setBreadcrumb('LOBBY');
-
-    if (hostInfo) {
-        const hostSlot = document.getElementById('host-slot');
-        hostSlot.innerHTML = '';
-        hostSlot.appendChild(buildPlayerPanel(hostInfo.name, hostInfo.avatarFilename));
-    }
-
-    document.getElementById('waiting-msg').hidden = false;
-}
-
 function showMainMenu() {
     host.hidden = true;
     join.hidden = true;
@@ -161,6 +143,7 @@ function showMainMenu() {
     isHost = false;
 
     options.hidden = false;
+    options.removeAttribute('hidden');
     setBreadcrumb(null);
     sessionStorage.removeItem('screen');
 }
@@ -171,6 +154,7 @@ function showHostScreen(code) {
     options.hidden = true;
 
     host.hidden = false;
+    host.removeAttribute('hidden');
 
     setBreadcrumb('CREATE ROOM');
     isHost = true;
@@ -182,6 +166,7 @@ function showHostScreen(code) {
     opponentSlot.innerHTML = '';
     opponentSlot.hidden = true;
     document.getElementById('host-waiting-text').hidden = false;
+    document.getElementById('host-waiting-text').removeAttribute('hidden');
     startGameBtn.hidden = true;
 }
 
@@ -191,8 +176,29 @@ function showJoinScreen() {
     host.hidden = true;
 
     join.hidden = false;
+    join.removeAttribute('hidden');
     setBreadcrumb('JOIN');
     sessionStorage.setItem('screen', 'join');
+}
+
+function showLobby(hostInfo) {
+    options.hidden = true;
+    host.hidden = true;
+    join.hidden = true;
+
+    lobby.hidden = false;
+    lobby.removeAttribute('hidden');
+
+    setBreadcrumb('LOBBY');
+
+    if (hostInfo) {
+        const hostSlot = document.getElementById('host-slot');
+        hostSlot.innerHTML = '';
+        hostSlot.appendChild(buildPlayerPanel(hostInfo.name, hostInfo.avatarFilename));
+    }
+
+    document.getElementById('waiting-msg').hidden = false;
+    document.getElementById('waiting-msg').removeAttribute('hidden');
 }
 
 function buildPlayerPanel(name, avatarFilename) {

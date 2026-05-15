@@ -18,7 +18,8 @@ module.exports = class Match {
 
     startTurn() {
         const activePlayer = this.getActivePlayer();
-        activePlayer.mana = Player.MAX_MANA;
+        activePlayer.maxMana = Math.min(activePlayer.maxMana + 1, Player.MAX_MANA);
+        activePlayer.mana = activePlayer.maxMana;
         activePlayer.desk.forEach(card => card.resetTurn());
         const drawnCardIds = activePlayer.draw(this.deck).map(card => card.baseId);
 
@@ -79,14 +80,18 @@ module.exports = class Match {
             };
             opponent.desk = opponent.desk.filter(card => !card.isDead);
         } else if (actionType === 'ATTACK_OPPONENT') {
+            if (opponent.desk.length > 0) {
+                throw new Error("You must attack enemy cards first!");
+            }
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
             yourCard.attack(opponent);
             eventData = {
                 action: 'OPPONENT_ATTACKED',
                 animationData: {
+                    attackerCardId: payload.attackerCardId,
                     attackerId: userId,
                     targetId: opponent.userId,
-                    isTargetDead: player.hp === 0
+                    isTargetDead: opponent.hp === 0
                 }
             };
         } else if (actionType === 'END_TURN') {
@@ -151,6 +156,7 @@ module.exports = class Match {
                 avatarFilename: me.avatarFilename,
                 hp: me.hp,
                 mana: me.mana,
+                maxMana: me.maxMana,
                 hand: me.hand,
                 desk: me.desk
             },

@@ -2,9 +2,9 @@ const assert = require('node:assert');
 
 module.exports = class Player {
     static MAX_HP = 20;
-    static MAX_HAND = 3;
-    static MAX_DESK = 3;
-    static MAX_MANA = 20;
+    static MAX_HAND = 5;
+    static MAX_DESK = 5;
+    static MAX_MANA = 10;
 
     constructor(userId, name = '', avatarFilename = null) {
         assert.equal(typeof userId, 'number', "userId should be 'number'");
@@ -12,7 +12,8 @@ module.exports = class Player {
         this.name = name;
         this.avatarFilename = avatarFilename;
         this.hp = Player.MAX_HP;
-        this.mana = Player.MAX_MANA;
+        this.maxMana = 0;
+        this.mana = 0;
         this.hand = [];
         this.desk = [];
     }

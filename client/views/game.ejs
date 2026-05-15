@@ -23,49 +23,59 @@
 
         <div id="status-msg" class="status-msg" hidden></div>
 
-        <div class="battle-arena">
-            <div class="battle-zone battle-zone--opponent" id="opp-zone">
+        <div class="battle-main">
+            <div class="battle-arena">
+                <div class="battle-zone battle-zone--opponent" id="opp-zone">
+                    <div class="opp-hand" id="opp-hand"></div>
 
+                    <div class="battle-desk battle-desk--opponent" id="opp-desk">
+                        <span class="desk-placeholder">opponent field</span>
+                    </div>
+                </div>
+
+                <div class="battle-center">
+                    <div class="deck-area">
+                        <div class="deck-container">
+                            <div class="deck-pile">
+                                <div class="deck-card-back"></div>
+                                <div class="deck-card-back"></div>
+                                <div class="deck-card-back deck-card-back--top"></div>
+                            </div>
+                            <span class="deck-count" id="deck-count">-- cards left</span>
+                        </div>
+                        
+                        <div class="battle-center-controls">
+                            <div class="battle-status battle-status--yours" id="turn-status">...</div>
+                            <button class="pixel-btn end-turn-btn" id="end-turn-btn" disabled>End Turn</button>
+                        </div>
+
+                        <p class="label-time">Time: <span class="timer" id="timer">--</span>s</p>
+                    </div>
+                    <div class="battle-midline"></div>
+                </div>
+
+                <div class="battle-zone battle-zone--self">
+                    <div class="battle-desk battle-desk--self" id="self-desk">
+                        <span class="desk-placeholder">your field</span>
+                    </div>
+
+                    <div class="battle-hand" id="self-hand"></div>
+                </div>
+            </div>
+
+            <div class="battle-sidebar">
                 <div class="opp-top-bar">
                     <div class="battle-player-bar">
                         <div class="battle-avatar" id="opp-avatar">?</div>
-                        <div class="battle-player-stats">
-                            <span class="battle-stat battle-hp" id="opp-hp">❤ --</span>
+                        <div class="battle-player-info">
+                            <div class="battle-player-name" id="opp-name">?</div>
+                            <div class="battle-player-stats">
+                                <span class="battle-stat battle-hp" id="opp-hp">❤ --</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="opp-hand" id="opp-hand"></div>
                 </div>
-
-                <div class="battle-desk battle-desk--opponent" id="opp-desk">
-                    <span class="desk-placeholder">opponent field</span>
-                </div>
-
-            </div>
-
-            <div class="battle-center">
-                <div class="deck-area">
-                    <div class="deck-container">
-                        <div class="deck-pile">
-                            <div class="deck-card-back"></div>
-                            <div class="deck-card-back"></div>
-                            <div class="deck-card-back deck-card-back--top"></div>
-                        </div>
-                        <span class="deck-count" id="deck-count">-- cards left</span>
-                    </div>
-                    <div class="battle-status battle-status--yours" id="turn-status">...</div>
-                    <p class="label-time">Time: <span class="timer" id="timer">--</span>s</p>
-                </div>
-                <div class="battle-midline"></div>
-            </div>
-
-            <div class="battle-zone battle-zone--self">
-
-                <div class="battle-desk battle-desk--self" id="self-desk">
-                    <span class="desk-placeholder">your field</span>
-                </div>
-
-                <div class="battle-hand" id="self-hand"></div>
-
+                
                 <div class="self-bottom-bar">
                     <div class="battle-player-bar">
                         <div class="battle-avatar" id="self-avatar">
@@ -75,22 +85,22 @@
                                 <%= userName[0].toUpperCase() %>
                             <% } %>
                         </div>
-                        <div class="battle-player-stats">
-                            <div class="stats">
-                                <span class="battle-stat battle-hp" id="self-hp">❤ --</span>
-                                <span class="battle-stat battle-coin" id="self-mana">🪙 --</span>
+                        <div class="battle-player-info">
+                            <div class="battle-player-name"><%= userName %></div>
+                            <div class="battle-player-stats">
+                                <div class="stats">
+                                    <span class="battle-stat battle-hp" id="self-hp">❤ --</span>
+                                    <span class="battle-stat battle-coin" id="self-mana">🪙 --</span>
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <button class="pixel-btn end-turn-btn" id="end-turn-btn" disabled>End Turn</button>
                 </div>
-
             </div>
-
         </div>
     </div>
 
-    <script src="/js/game.js"></script>
+    <script type="module" src="/js/game.js"></script>
 </body>
 
 </html>

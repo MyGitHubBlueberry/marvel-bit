@@ -1,0 +1,254 @@
+import { gameState } from './state.js';
+
+export const elements = {
+    oppAvatar: document.getElementById('opp-avatar'),
+    oppHp: document.getElementById('opp-hp'),
+    oppHand: document.getElementById('opp-hand'),
+    oppDesk: document.getElementById('opp-desk'),
+    oppZone: document.getElementById('opp-zone'),
+    selfAvatar: document.getElementById('self-avatar'),
+    selfDesk: document.getElementById('self-desk'),
+    selfHand: document.getElementById('self-hand'),
+    selfHp: document.getElementById('self-hp'),
+    selfMana: document.getElementById('self-mana'),
+    deckCount: document.getElementById('deck-count'),
+    turnStatus: document.getElementById('turn-status'),
+    timerEl: document.getElementById('timer'),
+    endTurnBtn: document.getElementById('end-turn-btn'),
+    overlay: document.getElementById('game-overlay'),
+    overlayTitle: document.getElementById('overlay-title'),
+    overlayMsg: document.getElementById('overlay-msg'),
+    statusMsg: document.getElementById('status-msg'),
+    backBtn: document.getElementById('back-to-menu-btn'),
+    oppName: document.getElementById('opp-name')
+};
+
+export function renderState(state) {
+    gameState.current = state;
+
+    renderAvatar(elements.oppAvatar, state.opponent.name, state.opponent.avatarFilename);
+    elements.oppName.textContent = state.opponent.name;
+    elements.oppHp.textContent = `❤ ${state.opponent.hp}`;
+    renderOppHand(state.opponent.handSize);
+    renderDesk(elements.oppDesk, state.opponent.desk, false);
+
+    elements.selfHp.textContent = `❤ ${state.me.hp}`;
+    elements.selfMana.textContent = `🪙 ${state.me.mana}/${state.me.maxMana || Math.max(state.me.mana, 10)}`;
+    renderDesk(elements.selfDesk, state.me.desk, true);
+    renderHand(elements.selfHand, state.me.hand);
+
+    elements.deckCount.textContent = `${state.cardsLeftInDeck} cards left`;
+
+    elements.turnStatus.textContent = state.myTurn ? 'YOUR TURN' : "OPP. TURN";
+    elements.turnStatus.className = `battle-status ${state.myTurn ? 'battle-status--yours' : 'battle-status--theirs'}`;
+    elements.endTurnBtn.disabled = !state.myTurn;
+
+    if (state.status === 'FINISHED') {
+        clearInterval(gameState.timerInterval);
+        const won = state.winnerId === state.me.userId;
+        showOverlay(won ? 'YOU WIN!' : 'YOU LOSE!');
+    }
+    }
+
+    export function handleGameEvent(event) {
+    const { action, animationData } = event;
+    if (action === 'CARD_ATTACKED') {
+        const attacker = document.querySelector(`[data-card-id="${animationData.attackerCardId}"]`);
+        const target = document.querySelector(`[data-card-id="${animationData.targetCardId}"]`);
+        if (attacker) playAnim(attacker, 'anim-attack-up');
+        if (target) playAnim(target, 'anim-damage');
+    } else if (action === 'OPPONENT_ATTACKED') {
+        const attacker = document.querySelector(`[data-card-id="${animationData.attackerCardId}"]`);
+        const target = animationData.attackerId === gameState.current.me.userId ? elements.oppAvatar : elements.selfAvatar;
+        if (attacker) playAnim(attacker, 'anim-attack-up');
+        if (target) playAnim(target, 'anim-damage');
+    }
+    }
+
+    export function resetTimer() {
+    clearInterval(gameState.timerInterval);
+    let seconds = 30;
+    elements.timerEl.textContent = seconds;
+    gameState.timerInterval = setInterval(() => {
+        seconds--;
+        elements.timerEl.textContent = Math.max(seconds, 0);
+        if (seconds <= 0) clearInterval(gameState.timerInterval);
+    }, 1000);
+    }
+
+    export function showOverlay(title, msg = '') {
+    elements.overlayTitle.textContent = title;
+    elements.overlayMsg.textContent = msg;
+    elements.overlay.hidden = false;
+    }
+
+    export function showStatusMsg(msg, autoDismissMs = 0) {
+    elements.statusMsg.textContent = msg;
+    elements.statusMsg.hidden = false;
+    if (autoDismissMs) setTimeout(() => hideStatusMsg(), autoDismissMs);
+    }
+
+    export function hideStatusMsg() {
+    elements.statusMsg.hidden = true;
+    elements.statusMsg.textContent = '';
+    }
+
+    function playAnim(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+    el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+    }
+
+    function renderAvatar(el, name, avatarFilename) {
+    el.innerHTML = '';
+    if (avatarFilename) {
+        const img = document.createElement('img');
+        img.src = `/public/dynamic/avatars/${avatarFilename}`;
+        img.alt = name || '?';
+        el.appendChild(img);
+    } else {
+        el.textContent = name && name.length ? name[0].toUpperCase() : '?';
+    }
+    }
+
+    function renderOppHand(handSize) {
+    elements.oppHand.innerHTML = '';
+    const arr = Array.from({length: handSize});
+    arr.forEach((_, i) => {
+        const el = document.createElement('div');
+        el.className = 'opp-card-back battle-card battle-card--hand';
+        el.innerHTML = `<div class="opp-card-back-inner"></div>`;
+
+        const mid = (arr.length - 1) / 2;
+        const dist = i - mid;
+        const rot = dist * 5;
+        const ty = Math.abs(dist) * 4;
+
+        el.style.setProperty('--rot', `${rot}deg`);
+        el.style.setProperty('--ty', `${ty}px`);
+
+        elements.oppHand.appendChild(el);
+    });
+    }
+function renderDesk(container, cards, isSelf) {
+    const existing = Array.from(container.querySelectorAll('.battle-card'));
+    const toKeep = new Set();
+
+    if (!cards || cards.length === 0) {
+        container.innerHTML = '';
+        const ph = document.createElement('span');
+        ph.className = 'desk-placeholder';
+        ph.textContent = isSelf ? 'your field' : 'opponent field';
+        container.appendChild(ph);
+        return;
+    }
+
+    const ph = container.querySelector('.desk-placeholder');
+    if (ph) ph.remove();
+
+    cards.forEach(card => {
+        let el = existing.find(e => Number(e.dataset.cardId) === card.id);
+        if (el) {
+            toKeep.add(el);
+            updateCardStats(el, card);
+        } else {
+            el = buildCard(card, isSelf ? 'desk' : 'opp-desk');
+            container.appendChild(el);
+            toKeep.add(el);
+        }
+    });
+
+    existing.forEach(e => {
+        if (!toKeep.has(e)) e.remove();
+    });
+}
+
+function updateCardStats(el, card) {
+    const updateStat = (selector, val) => {
+        const statEl = el.querySelector(selector);
+        if (statEl && Number(statEl.textContent) !== val) {
+            statEl.textContent = val;
+            statEl.parentElement.classList.remove('stat-pulse');
+            void statEl.parentElement.offsetWidth;
+            statEl.parentElement.classList.add('stat-pulse');
+        }
+    };
+    updateStat('.hp', card.hp);
+    updateStat('.atk', card.atk);
+    updateStat('.def', card.def);
+    updateStat('.cost', card.cost);
+}
+
+function renderHand(container, cards) {
+    const existing = Array.from(container.querySelectorAll('.battle-card'));
+    const toKeep = new Set();
+
+    if (!cards) cards = [];
+
+    cards.forEach((card, i) => {
+        let el = existing.find(e => Number(e.dataset.cardId) === card.id);
+        if (el) {
+            toKeep.add(el);
+        } else {
+            el = buildCard(card, 'hand');
+            container.appendChild(el);
+            toKeep.add(el);
+        }
+
+        if (gameState.draggedCardEl !== el) {
+            el.style.position = '';
+            el.style.left = '';
+            el.style.top = '';
+            el.style.zIndex = '';
+            el.style.margin = '';
+        }
+
+        const mid = (cards.length - 1) / 2;
+        const dist = i - mid;
+        const rot = dist * 5;
+        const ty = Math.abs(dist) * 4;
+
+        el.style.setProperty('--rot', `${rot}deg`);
+        el.style.setProperty('--ty', `${ty}px`);
+    });
+
+    existing.forEach(e => {
+        if (!toKeep.has(e)) e.remove();
+    });
+}
+
+function getTier(card) {
+    const power = (card.hp || 0) + (card.atk || 0) + (card.def || 0) + (card.cost || 0);
+    if (power >= 20) return 'legendary';
+    if (power >= 14) return 'epic';
+    if (power >= 10) return 'rare';
+    return 'common';
+}
+
+function buildCard(card, type) {
+    const tier = getTier(card);
+    const el = document.createElement('article');
+    el.className = `debug-card battle-card ${tier}`;
+    if (type === 'hand') el.classList.add('battle-card--hand');
+    el.dataset.cardId = card.id;
+
+    el.innerHTML = `
+        <div class="card-stat cost">${card.cost}</div>
+        <div class="card-stat def">${card.def}</div>
+        <div class="debug-card-name-wrap">
+            <span class="debug-card-name">${card.name}</span>
+        </div>
+        <div class="debug-card-image-wrap">
+            ${card.pictureUrl
+            ? `<img class="debug-card-image" src="${card.pictureUrl}" alt="${card.name}">`
+            : `<span style="font-size:1.5rem">?</span>`
+        }
+        </div>
+        <div class="debug-card-stats">
+            <div class="card-stat atk">${card.atk}</div>
+            <div class="card-stat hp">${card.hp}</div>
+        </div>
+    `;
+    return el;
+}

@@ -42,23 +42,23 @@ class Card extends Model {
         }
 
         this.atk = this.atk || null;
-        if (!this.atk
+        if (this.atk === null
             || typeof this.atk !== 'number'
-            || this.atk <= 0) {
+            || this.atk < 0) {
             throw new ValidationError('Atk is invalid');
         }
 
         this.def = this.def || null;
-        if (!this.def
+        if (this.def === null
             || typeof this.def !== 'number'
-            || this.def <= 0) {
+            || this.def < 0) {
             throw new ValidationError('Def is invalid');
         }
 
         this.cost = this.cost || null;
-        if (!this.cost
+        if (this.cost === null
             || typeof this.cost !== 'number'
-            || this.cost <= 0) {
+            || this.cost < 0) {
             throw new ValidationError('cost is invalid');
         }
     }
