@@ -8,7 +8,7 @@ class User extends Model {
     static table = 'users';
 
     constructor(attrs) {
-        const {password, ...strippedAttrs} = attrs;
+        const { password, ...strippedAttrs } = attrs;
         super(strippedAttrs);
         this.password_hash = password;
 
@@ -28,8 +28,8 @@ class User extends Model {
         }
 
         this.avatar_path = this.avatar_path || null;
-        if (this.avatar_path 
-            && (typeof this.avatar_path !== 'string' 
+        if (this.avatar_path
+            && (typeof this.avatar_path !== 'string'
                 || !AssetManager.avatarExistsSync(this.avatar_path))) {
             throw new ValidationError('Avatar path is invalid.');
         }
@@ -40,9 +40,14 @@ class User extends Model {
         return this;
     }
 
+    static async updateAvatar(userId, newAvatarPath) {
+        const sql = "UPDATE users SET avatar_path = ? WHERE id = ?";
+        await pool.query(sql, [newAvatarPath, userId]);
+    }
+
     static async login(login, password) {
         const [rows] = await pool.query(
-            `SELECT * FROM ${this.table} WHERE login = ?`, 
+            `SELECT * FROM ${this.table} WHERE login = ?`,
             [login]
         );
 
@@ -51,7 +56,7 @@ class User extends Model {
         }
 
         const isMatch = await bcrypt.compare(password, rows[0].password_hash);
-        
+
         if (!isMatch) {
             throw new ValidationError("Invalid password.");
         }
@@ -61,7 +66,7 @@ class User extends Model {
 
     static async isExistsByLogin(login) {
         const [rows] = await pool.query(
-            `SELECT id FROM ${this.table} WHERE login = ?`, 
+            `SELECT id FROM ${this.table} WHERE login = ?`,
             [login]
         );
 
@@ -70,7 +75,7 @@ class User extends Model {
 
     static async getUserFromLogin(login) {
         const [rows] = await pool.query(
-            'SELECT * FROM users WHERE login = ?', 
+            'SELECT * FROM users WHERE login = ?',
             [login]
         );
 

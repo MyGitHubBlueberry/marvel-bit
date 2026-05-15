@@ -1,0 +1,11 @@
+<div class="customization-panel">
+    <form action="/avatar" method="POST" enctype="multipart/form-data">
+        <div class="input-group">
+            <label for="avatar-upload" class="pixel-btn">
+                CHOOSE AVATAR
+            </label>
+
+            <input type="file" id="avatar-upload" name="avatar" class="hidden-file-input">
+        </div>
+    </form>
+</div>

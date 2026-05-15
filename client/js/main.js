@@ -9,6 +9,17 @@ const crumbMenu = document.getElementById('crumb-menu');
 const crumbSep = document.getElementById('crumb-separator');
 const crumbCurrent = document.getElementById('crumb-current');
 
+let showGamePanel = true;
+
+const gamePanel = document.getElementById("game-panel");
+const customizationPanel = document.getElementById("customization-panel");
+
+document.getElementById("avatar").addEventListener('click', _ => {
+    showGamePanel = !showGamePanel;
+    gamePanel.hidden = !showGamePanel;
+    customizationPanel.hidden = showGamePanel;
+});
+
 crumbMenu.addEventListener('click', () => {
     if (crumbMenu.classList.contains('breadcrumb-link')) {
         socket.emit('leave_room');

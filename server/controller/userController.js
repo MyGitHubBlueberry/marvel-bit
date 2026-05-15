@@ -12,9 +12,9 @@ const userController = {
         try {
             const user = await User.find(req.session.userId);
             res.render('main', {
+                error: null,
                 userAvatarFilename: user.avatar_path,
                 userName: user.login,
-                userCode: 'CHANGEME'
             });
         } catch (err) {
             console.error('Login Error:', err);
@@ -66,7 +66,30 @@ const userController = {
             res.clearCookie('connect.sid');
             res.redirect('/login');
         });
-    }
+    },
+
+    changeAvatar: async (req, res) => {
+        try {
+            const user = await User.find(req.session.userId);
+            if (req.fileValidationError) {
+                return res.render('main', {
+                    error: req.fileValidationError,
+                    userName: user.login,
+                    userAvatarFilename: user.avatar_path
+                });
+            }
+            user.avatar_path = req.file?.filename
+            await User.updateAvatar(req.session.userId, user.avatar_path);
+            res.render('main', {
+                error: null,
+                userAvatarFilename: user.avatar_path,
+                userName: user.login,
+            });
+        } catch (err) {
+            console.error('Failed to update the avatar: ', err);
+            res.redirect('/');
+        }
+    },
 }
 
 module.exports = userController;

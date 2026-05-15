@@ -54,18 +54,17 @@ const handleAvatarUpload = (req, res, next) => {
     
     uploadMiddleware(req, res, (err) => {
         if (err) {
-            console.error("Upload Error:", err.message);
-            
-            return res.render('registration', { error: "Upload Rrror: " + err.message });
+            req.fileValidationError = err.message; 
         }
         
-        next();
+        next(); 
     });
 };
 
 
 router.get('/', isAuth, userController.getMainPage);
 router.get('/game', isAuth, userController.getGamePage);
+router.post('/avatar', isAuth, handleAvatarUpload, userController.changeAvatar);
 router.get('/debug/cards', isAuth, cardController.getDebugPage);
 router.get('/api/cards', isAuth, cardController.getCardsApi);
 
@@ -73,6 +72,7 @@ router.get('/login', isGuest, authController.getLogin);
 router.post('/login', isGuest, authController.postLogin);
 router.get('/registration', isGuest, authController.getRegistration);
 router.post('/registration', isGuest, handleAvatarUpload, authController.postRegistration);
+
 
 router.post('/logout', isAuth, userController.postLogout);
 

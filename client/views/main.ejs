@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="/css/style.css">
     <link rel="stylesheet" href="/css/user-panel.css">
     <link rel="stylesheet" href="/css/game-panel.css">
+    <link rel="stylesheet" href="/css/customization-panel.css">
     <script src="/socket.io/socket.io.js"></script>
     <script src="/js/main.js" defer></script>
     <title>Main</title>
@@ -19,7 +20,8 @@
         <div class="controls-container">
             <%- include('partials/user-panel', { userName: userName, userAvatarFilename: userAvatarFilename }) %>
 
-                <%- include('partials/game-panel') %>
+            <%- include('partials/game-panel') %>
+            <%- include('partials/customization-panel', { userName: userName, userAvatarFilename: userAvatarFilename }) %>
         </div>
 
         <a href="/debug/cards" class="pixel-btn" style="margin-top: 20px;">Cards Debug</a>

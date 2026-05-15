@@ -1,5 +1,5 @@
 <div class="user-panel">
-    <div class="user-panel__avatar">
+    <div class="user-panel__avatar" id="avatar">
         <% if (typeof userAvatarFilename !== 'undefined' && userAvatarFilename) { %>
             <img src="/public/dynamic/avatars/<%= userAvatarFilename %>" alt="<%= userName %>'s avatar">
         <% } else { %>
