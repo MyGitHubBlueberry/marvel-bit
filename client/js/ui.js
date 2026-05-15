@@ -48,9 +48,9 @@ export function renderState(state) {
         const won = state.winnerId === state.me.userId;
         showOverlay(won ? 'YOU WIN!' : 'YOU LOSE!');
     }
-    }
+}
 
-    export function handleGameEvent(event) {
+export function handleGameEvent(event) {
     const { action, animationData } = event;
     if (action === 'CARD_ATTACKED') {
         const attacker = document.querySelector(`[data-card-id="${animationData.attackerCardId}"]`);
@@ -63,9 +63,9 @@ export function renderState(state) {
         if (attacker) playAnim(attacker, 'anim-attack-up');
         if (target) playAnim(target, 'anim-damage');
     }
-    }
+}
 
-    export function resetTimer() {
+export function resetTimer() {
     clearInterval(gameState.timerInterval);
     let seconds = 30;
     elements.timerEl.textContent = seconds;
@@ -74,33 +74,33 @@ export function renderState(state) {
         elements.timerEl.textContent = Math.max(seconds, 0);
         if (seconds <= 0) clearInterval(gameState.timerInterval);
     }, 1000);
-    }
+}
 
-    export function showOverlay(title, msg = '') {
+export function showOverlay(title, msg = '') {
     elements.overlayTitle.textContent = title;
     elements.overlayMsg.textContent = msg;
     elements.overlay.hidden = false;
-    }
+}
 
-    export function showStatusMsg(msg, autoDismissMs = 0) {
+export function showStatusMsg(msg, autoDismissMs = 0) {
     elements.statusMsg.textContent = msg;
     elements.statusMsg.hidden = false;
     if (autoDismissMs) setTimeout(() => hideStatusMsg(), autoDismissMs);
-    }
+}
 
-    export function hideStatusMsg() {
+export function hideStatusMsg() {
     elements.statusMsg.hidden = true;
     elements.statusMsg.textContent = '';
-    }
+}
 
-    function playAnim(el, cls) {
+function playAnim(el, cls) {
     el.classList.remove(cls);
     void el.offsetWidth;
     el.classList.add(cls);
     el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
-    }
+}
 
-    function renderAvatar(el, name, avatarFilename) {
+function renderAvatar(el, name, avatarFilename) {
     el.innerHTML = '';
     if (avatarFilename) {
         const img = document.createElement('img');
@@ -110,11 +110,11 @@ export function renderState(state) {
     } else {
         el.textContent = name && name.length ? name[0].toUpperCase() : '?';
     }
-    }
+}
 
-    function renderOppHand(handSize) {
+function renderOppHand(handSize) {
     elements.oppHand.innerHTML = '';
-    const arr = Array.from({length: handSize});
+    const arr = Array.from({ length: handSize });
     arr.forEach((_, i) => {
         const el = document.createElement('div');
         el.className = 'opp-card-back battle-card battle-card--hand';
@@ -130,7 +130,7 @@ export function renderState(state) {
 
         elements.oppHand.appendChild(el);
     });
-    }
+}
 function renderDesk(container, cards, isSelf) {
     const existing = Array.from(container.querySelectorAll('.battle-card'));
     const toKeep = new Set();

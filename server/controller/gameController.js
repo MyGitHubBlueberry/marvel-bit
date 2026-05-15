@@ -3,6 +3,7 @@ const User = require('../models/user');
 const CardInstance = require('../game/cardInstance');
 const Match = require('../game/match');
 const { activeRooms, activePlayers } = require('../state');
+const Player = require('../game/player');
 
 module.exports = function(io, socket, session) {
     socket.on('start_match', async _ => {
@@ -87,8 +88,11 @@ async function initializeMatch(user1Id, user2Id, callback) {
         sharedDeck, callback
     );
 
-    match.player1.draw(match.deck);
-    match.player2.draw(match.deck);
+    for (let i = 0; i < Player.MAX_HAND; i++) {
+        match.player1.draw(match.deck);
+        match.player2.draw(match.deck);
+    }
+
     match.startTurn();
 
     return match;

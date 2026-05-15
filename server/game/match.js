@@ -21,7 +21,7 @@ module.exports = class Match {
         activePlayer.maxMana = Math.min(activePlayer.maxMana + 1, Player.MAX_MANA);
         activePlayer.mana = activePlayer.maxMana;
         activePlayer.desk.forEach(card => card.resetTurn());
-        const drawnCardIds = activePlayer.draw(this.deck).map(card => card.baseId);
+        const drawnCardId = activePlayer.draw(this.deck)?.baseId;
 
         clearTimeout(this.turnTimer);
         this.turnTimer = setTimeout(_ => {
@@ -35,14 +35,14 @@ module.exports = class Match {
             });
         }, Match.MAX_TIMER);
 
-        if (drawnCardIds.length === 0) 
+        if (drawnCardId == null)
             return;
 
         this.onStateUpdate({
             action: 'CARD_DRAWN',
             animationData: {
                 drawerId: this.activePlayerId,
-                drawnCardIds
+                drawnCardId: drawnCardId
             }
         });
     }
