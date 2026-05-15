@@ -53,7 +53,8 @@ const authController = {
                 throw new ValidationError('Passwords do not match.');
             }
 
-            const user = new User({ login, password });
+            const avatar_path = req.file?.filename;
+            const user = new User({ login, password, avatar_path });
             await user.hashed();
             await user.save();
 

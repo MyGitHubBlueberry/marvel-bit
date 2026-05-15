@@ -20,7 +20,7 @@
                     <div class="error-msg"><%= error %></div>
                 <% } %>
 
-                <form action="/registration" method="POST">
+                <form action="/registration" method="POST"  enctype="multipart/form-data">
                     <div class="input-group">
                         <label>LOGIN</label>
                         <input type="text" name="login" autocomplete="login" required class="pixel-input">
