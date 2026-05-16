@@ -34,7 +34,7 @@ VALUES
     ('Hulk', 'Unstoppable behemoth with massive power.', 'hulk.png', 10, 8, 1, 7),
     ('Iron Man', 'High tech finisher with strong attack.', 'iron-man.png', 5, 6, 1, 6),
     ('Loki', 'Tricky attacker with balanced stats.', 'loki.png', 4, 3, 1, 4),
-    ('Nick Fury', 'Tactical commander with stable body.', 'nink-fury.png', 5, 3, 1, 5),
+    ('Nick Fury', 'Tactical commander with stable body.', 'nick-fury.png', 5, 3, 1, 5),
     ('Rocket', 'Low cost glass cannon.', 'rocket.png', 1, 4, 0, 2),
     ('Scarlet Witch', 'Powerful magic user with reality-bending attacks.', 'scarlet-witch.png', 4, 8, 1, 6),
     ('Spider-Man 2099', 'Aggressive midgame striker.', 'spider-man-2099.png', 4, 5, 1, 4),
