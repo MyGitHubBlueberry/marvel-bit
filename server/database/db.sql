@@ -25,16 +25,24 @@ CREATE TABLE IF NOT EXISTS cards (
 INSERT INTO cards (name, description, picture_path, hp, atk, def, cost)
 VALUES
     ('Ant-Man', 'Cheap utility fighter.', 'ant-man.png', 2, 2, 0, 1),
+    ('Black Panther', 'Agile fighter with sharp claws.', 'black-panther.png', 3, 4, 1, 3),
     ('Black Widow', 'Fast assassin with burst damage.', 'black-widow.png', 2, 4, 0, 3),
     ('Captain America', 'Frontline leader with solid defense.', 'captain-america.png', 6, 3, 2, 5),
+    ('Dr. Strange', 'Master of the mystic arts with strong defenses.', 'dr-strange.png', 4, 5, 2, 5),
+    ('Gamora', 'Fierce assassin with deadly strikes.', 'gamora.png', 3, 4, 0, 3),
     ('Groot', 'Heavy protector with high survivability.', 'groot.png', 8, 2, 3, 4),
+    ('Hulk', 'Unstoppable behemoth with massive power.', 'hulk.png', 10, 8, 1, 7),
     ('Iron Man', 'High tech finisher with strong attack.', 'iron-man.png', 5, 6, 1, 6),
     ('Loki', 'Tricky attacker with balanced stats.', 'loki.png', 4, 3, 1, 4),
-    ('Nick Fury', 'Tactical commander with stable body.', 'nink-fury.png', 5, 3, 1, 5),
+    ('Nick Fury', 'Tactical commander with stable body.', 'nick-fury.png', 5, 3, 1, 5),
     ('Rocket', 'Low cost glass cannon.', 'rocket.png', 1, 4, 0, 2),
+    ('Scarlet Witch', 'Powerful magic user with reality-bending attacks.', 'scarlet-witch.png', 4, 8, 1, 6),
     ('Spider-Man 2099', 'Aggressive midgame striker.', 'spider-man-2099.png', 4, 5, 1, 4),
     ('Spider-Man Casual', 'Reliable early game unit.', 'spider-man-casual.png', 3, 2, 1, 2),
     ('Spider-Man Noir', 'Defensive control style fighter.', 'spider-man-noir.png', 4, 2, 2, 3),
+    ('Star-Lord', 'Resourceful tactician with varied gadgets.', 'star-lord.png', 4, 3, 1, 4),
+    ('Thanos', 'Inevitable conqueror with universe-altering power.', 'thanos.png', 12, 10, 3, 9),
+    ('Thor', 'God of Thunder with devastating strikes.', 'thor.png', 7, 6, 2, 6),
     ('Vision', 'Premium all-round late game card.', 'vision.png', 6, 5, 2, 5)
 ON DUPLICATE KEY UPDATE
     description = VALUES(description),
