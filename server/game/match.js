@@ -118,11 +118,21 @@ module.exports = class Match {
     }
 
     checkWinCondition() {
-        if (this.player1.hp <= 0 || this.player2.hp <= 0) {
+        const player1HasNoMoves = this.player1.hand.length === 0
+            && this.player1.desk.length === 0;
+        const player2HasNoMoves = this.player2.hand.length === 0
+            && this.player2.desk.length === 0;
+        const someoneHasNoCardsLeft = this.deck.length === 0
+            && (player1HasNoMoves || player2HasNoMoves);
+        if (this.player1.hp <= 0
+            || this.player2.hp <= 0
+            || someoneHasNoCardsLeft) {
             this.status = 'FINISHED';
             clearTimeout(this.turnTimer);
 
-            this.winnerId = this.player1.hp > 0 ? this.player1.userId : this.player2.userId;
+            this.winnerId = someoneHasNoCardsLeft
+                ? (player1HasNoMoves ? this.player1.userId : this.player2.userId)
+                : (this.player1.hp > 0 ? this.player1.userId : this.player2.userId);
         }
     }
 
