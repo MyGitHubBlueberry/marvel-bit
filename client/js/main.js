@@ -3,21 +3,17 @@ const options = document.getElementById("options");
 const join = document.getElementById("join");
 const host = document.getElementById("host");
 const lobby = document.getElementById("lobby");
+const customization = document.getElementById("customization");
 const startGameBtn = document.getElementById('start-game-btn');
 
 const crumbMenu = document.getElementById('crumb-menu');
 const crumbSep = document.getElementById('crumb-separator');
 const crumbCurrent = document.getElementById('crumb-current');
 
-let showGamePanel = true;
-
 const gamePanel = document.getElementById("game-panel");
-const customizationPanel = document.getElementById("customization-panel");
 
 document.getElementById("avatar").addEventListener('click', _ => {
-    showGamePanel = !showGamePanel;
-    gamePanel.hidden = !showGamePanel;
-    customizationPanel.hidden = showGamePanel;
+    showCustomization();
 });
 
 crumbMenu.addEventListener('click', () => {
@@ -150,6 +146,7 @@ function showMainMenu() {
     host.hidden = true;
     join.hidden = true;
     lobby.hidden = true;
+    customization.hidden = true;
 
     isHost = false;
 
@@ -163,6 +160,7 @@ function showHostScreen(code) {
     join.hidden = true;
     lobby.hidden = true;
     options.hidden = true;
+    customization.hidden = true;
 
     host.hidden = false;
     host.removeAttribute('hidden');
@@ -185,6 +183,7 @@ function showJoinScreen() {
     lobby.hidden = true;
     options.hidden = true;
     host.hidden = true;
+    customization.hidden = true;
 
     join.hidden = false;
     join.removeAttribute('hidden');
@@ -196,6 +195,7 @@ function showLobby(hostInfo) {
     options.hidden = true;
     host.hidden = true;
     join.hidden = true;
+    customization.hidden = true;
 
     lobby.hidden = false;
     lobby.removeAttribute('hidden');
@@ -210,6 +210,17 @@ function showLobby(hostInfo) {
 
     document.getElementById('waiting-msg').hidden = false;
     document.getElementById('waiting-msg').removeAttribute('hidden');
+}
+
+function showCustomization() {
+    options.hidden = true;
+    host.hidden = true;
+    join.hidden = true;
+    lobby.hidden = true;
+
+    customization.hidden = false;
+
+    setBreadcrumb('CUSTOMIZATION');
 }
 
 function buildPlayerPanel(name, avatarFilename) {

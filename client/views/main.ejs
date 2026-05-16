@@ -20,8 +20,7 @@
         <div class="controls-container">
             <%- include('partials/user-panel', { userName: userName, userAvatarFilename: userAvatarFilename }) %>
 
-            <%- include('partials/game-panel') %>
-            <%- include('partials/customization-panel', { userName: userName, userAvatarFilename: userAvatarFilename }) %>
+            <%- include('partials/game-panel', { userName: userName, userAvatarFilename: userAvatarFilename, error: error}) %>
         </div>
 
         <a href="/debug/cards" class="pixel-btn" style="margin-top: 20px;">Cards Debug</a>
