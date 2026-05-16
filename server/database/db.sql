@@ -22,6 +22,12 @@ CREATE TABLE IF NOT EXISTS cards (
     cost INT UNSIGNED
 );
 
+CREATE TABLE IF NOT EXISTS passive_abilities (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(30) UNIQUE NOT NULL,
+    description TEXT
+);
+
 INSERT INTO cards (name, description, picture_path, hp, atk, def, cost)
 VALUES
     ('Ant-Man', 'Cheap utility fighter.', 'ant-man.png', 2, 2, 0, 1),
