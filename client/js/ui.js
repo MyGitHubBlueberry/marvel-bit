@@ -236,7 +236,7 @@ function getTier(card) {
     return 'common';
 }
 
-function buildCard(card, type) {
+export function buildCard(card, type) {
     const tier = getTier(card);
     const el = document.createElement('article');
     el.className = `debug-card battle-card ${tier}`;
@@ -244,7 +244,7 @@ function buildCard(card, type) {
     el.dataset.cardId = card.id;
 
     el.innerHTML = `
-        <div class="card-stat cost">${card.cost}</div>
+        ${type === 'hand' || type === 'debug' ? `<div class="card-stat cost">${card.cost}</div>` : ''}
         <div class="card-stat def">${card.def}</div>
         <div class="debug-card-name-wrap">
             <span class="debug-card-name">${card.name}</span>
