@@ -1,0 +1,13 @@
+/* todo: style this */
+div.cards {
+    display: flex;
+    justify-content: space-around;
+}
+
+div.card {
+    background-color: white;
+    width: 15em;
+    height: 20em;
+    border-radius: 20px;
+    padding: 1em;
+}
