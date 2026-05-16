@@ -22,6 +22,15 @@ CREATE TABLE IF NOT EXISTS cards (
     cost INT UNSIGNED
 );
 
+CREATE TABLE IF NOT EXISTS active_abilities (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(30) UNIQUE NOT NULL,
+    description TEXT,
+    turn_cooldown INT UNSIGNED NOT NULL DEFAULT 0,
+    cost INT UNSIGNED NOT NULL DEFAULT 0,
+    has_target BOOLEAN
+);
+
 INSERT INTO cards (name, description, picture_path, hp, atk, def, cost)
 VALUES
     ('Ant-Man', 'Cheap utility fighter.', 'ant-man.png', 2, 2, 0, 1),
