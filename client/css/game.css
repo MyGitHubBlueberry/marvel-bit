@@ -219,10 +219,6 @@
 }
 
 .battle-desk {
-    flex-wrap: wrap;
-    gap: 6px;
-    min-height: 100px;
-    align-items: flex-start;
     padding: 4px;
     background: rgba(0, 0, 0, 0.2);
     border: 2px dashed rgba(255, 255, 255, 0.1);
@@ -486,7 +482,7 @@
 
 .battle-card.debug-card {
     width: 90px;
-    min-height: 130px;
+    min-height: 150px;
     margin: 10px;
     transition: transform 0.1s;
     cursor: default;
@@ -609,7 +605,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    min-height: 180px;
+    min-height: 200px;
     align-items: center;
     justify-content: center;
 }
