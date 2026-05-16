@@ -19,7 +19,7 @@ module.exports = class CardInstance {
             : null;
 
         this.isDead = false;
-        this.hasAttackedThisTurn = false;
+        this.hasAttackedThisTurn = true;
     }
 
     takeDamage(rawDamage) {
