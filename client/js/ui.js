@@ -1,5 +1,7 @@
 import { gameState } from './state.js';
 
+let currentTimerId = null;
+
 export const elements = {
     oppAvatar: document.getElementById('opp-avatar'),
     oppHp: document.getElementById('opp-hp'),
@@ -83,9 +85,17 @@ export function showOverlay(title, msg = '') {
 }
 
 export function showStatusMsg(msg, autoDismissMs = 0) {
+    if (currentTimerId) {
+        clearTimeout(currentTimerId);
+    }
     elements.statusMsg.textContent = msg;
     elements.statusMsg.hidden = false;
-    if (autoDismissMs) setTimeout(() => hideStatusMsg(), autoDismissMs);
+    if (autoDismissMs) {
+        currentTimerId = setTimeout(() => {
+            hideStatusMsg();
+            currentTimerId = null;
+        }, autoDismissMs);
+    }
 }
 
 export function hideStatusMsg() {
