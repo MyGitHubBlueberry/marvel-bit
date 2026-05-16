@@ -1,11 +1,27 @@
 const Card = require('../models/card');
 const User = require('../models/user');
+const PassiveAbility = require('../models/passiveAbility');
 const CardInstance = require('../game/cardInstance');
 const Match = require('../game/match');
 const { activeRooms, activePlayers } = require('../state');
 const Player = require('../game/player');
 
 module.exports = function(io, socket, session) {
+    socket.on('get_passive_abilities', async _ => {
+        if (!playerData || !playerData.isHost) return;
+        const roomData = activeRooms.get(playerData.roomCode);
+        if (!roomData || roomData.status === 'PLAYING') return;
+
+        try {
+            const abilities = await PassiveAbility.getThreeRandomOnes();
+            return socket.emit('passive_abilities', abilities);
+        } catch (err) {
+            console.error(err.message);
+            return socket.emit('error_msg', 'Server error. Failed to get passive abilities.');
+        }
+
+    });
+
     socket.on('start_match', async _ => {
         const playerData = activePlayers.get(session.userId);
         if (!playerData || !playerData.isHost) return;

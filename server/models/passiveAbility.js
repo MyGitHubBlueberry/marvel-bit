@@ -1,4 +1,5 @@
 const { Model, ValidationError } = require('../model');
+const pool = require('../database/db');
 
 class PassiveAbility extends Model {
     static table = 'passive_abilities';
@@ -25,6 +26,13 @@ class PassiveAbility extends Model {
             throw new ValidationError('Description is invalid.');
         }
     }
+
+    static async getThreeRandomOnes() {
+        const [rows] = await pool.query(
+            `SELECT * FROM ${this.table} ORDER BY RAND() LIMIT 3`
+        );
+        return rows.map(row => new PassiveAbility(row));
+    }
 }
 
-module.exports = User;
+module.exports = PassiveAbility;
