@@ -11,56 +11,67 @@ module.exports = function(io, socket, session) {
         const playerData = activePlayers.get(session.userId);
         if (!playerData || !playerData.isHost) return;
         const roomData = activeRooms.get(playerData.roomCode);
-        if (!roomData || roomData.status === 'PLAYING') return;
-
-        try {
-            const abilities = await PassiveAbility.getThreeRandomOnes();
-            playerData.abilityNames = abilities.map(ability => ability.name);
-            return socket.emit('passive_abilities', abilities);
-        } catch (err) {
-            console.error(err.message);
-            return socket.emit('error_msg', 'Server error. Failed to get passive abilities.');
-        }
-
-    });
-
-    socket.on('set_passive_ability', async ability => {
-        const playerData = activePlayers.get(session.userId);
-        if (!playerData || !playerData.isHost) return;
-        const roomData = activeRooms.get(playerData.roomCode);
-        if (!roomData || roomData.status === 'PLAYING') return;
-
-        if (!playerData.abilityNames.contains(ability.name)){
-            //error, invalid ability submited
-        }
-
-        playerData.ability = ability;
-        socket.emit('passive_ability_set');
-    });
-
-    socket.on('start_match', async _ => {
-        const playerData = activePlayers.get(session.userId);
-        if (!playerData || !playerData.isHost) return;
-
-        const roomData = activeRooms.get(playerData.roomCode);
-
-        if (!roomData || roomData.status === 'PLAYING') return;
+        if (!roomData || roomData.status === 'PLAYING' || roomData.status === 'SELECTING_PASSIVE') return;
         if (!roomData.guestId) {
             return socket.emit('error_msg', 'Cannot start the game without an opponent!');
         }
 
         try {
-            roomData.match = await initializeMatch(roomData.hostId, roomData.guestId,
-                eventData => broadcastGameState(io, playerData.roomCode, eventData));
+            roomData.status = 'SELECTING_PASSIVE';
+
+            const hostData = activePlayers.get(roomData.hostId);
+            const guestData = activePlayers.get(roomData.guestId);
+
+            const hostAbilities = await PassiveAbility.getThreeRandomOnes();
+            const guestAbilities = await PassiveAbility.getThreeRandomOnes();
+
+            hostData.abilityNames = hostAbilities.map(ability => ability.name);
+            guestData.abilityNames = guestAbilities.map(ability => ability.name);
+
+            hostData.abilityReady = false;
+            guestData.abilityReady = false;
+
+            io.to(`user:${roomData.hostId}`).emit('passive_abilities', hostAbilities);
+            io.to(`user:${roomData.guestId}`).emit('passive_abilities', guestAbilities);
         } catch (err) {
             console.error(err.message);
-            return socket.emit('error_msg', 'Server error. Failed to start the game.');
+            return socket.emit('error_msg', 'Server error. Failed to get passive abilities.');
+        }
+    });
+
+    socket.on('set_passive_ability', async ability => {
+        const playerData = activePlayers.get(session.userId);
+        if (!playerData) return;
+        const roomData = activeRooms.get(playerData.roomCode);
+        if (!roomData || roomData.status !== 'SELECTING_PASSIVE') return;
+
+        if (!playerData.abilityNames.includes(ability.name)){
+            return socket.emit('error_msg', 'Invalid passive ability.');
         }
 
-        roomData.status = 'PLAYING';
-        io.to(playerData.roomCode).emit('match_started');
+        playerData.ability = ability;
+        playerData.abilityReady = true;
+        socket.emit('passive_ability_set');
 
-        broadcastGameState(io, playerData.roomCode);
+        const hostData = activePlayers.get(roomData.hostId);
+        const guestData = activePlayers.get(roomData.guestId);
+
+        if (!hostData || !guestData) {
+            return;
+        }
+
+        if (hostData.abilityReady && guestData.abilityReady) {
+            try {
+                roomData.match = await initializeMatch(roomData.hostId, roomData.guestId,
+                    eventData => broadcastGameState(io, playerData.roomCode, eventData));
+                roomData.status = 'PLAYING';
+                io.to(playerData.roomCode).emit('match_started');
+                broadcastGameState(io, playerData.roomCode);
+            } catch (err) {
+                console.error(err.message);
+                io.to(playerData.roomCode).emit('error_msg', 'Server error. Failed to start the game.');
+            }
+        }
     });
 
     socket.on('play_card', data => handlePlayerAction('PLAY_CARD', data));

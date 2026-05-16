@@ -98,6 +98,9 @@ module.exports = function(io, socket, session) {
             io.to(playerData.roomCode).emit('room_error', 'The host left the lobby.');
         } else if (roomData) {
             roomData.guestId = null;
+            if (roomData.status === 'SELECTING_PASSIVE') {
+                roomData.status = 'LOBBY';
+            }
             io.to(playerData.roomCode).emit('guest_left');
         }
     });
