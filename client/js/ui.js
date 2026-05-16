@@ -35,7 +35,7 @@ export function renderState(state) {
     renderDesk(elements.oppDesk, state.opponent.desk, false);
 
     elements.selfHp.textContent = `❤ ${state.me.hp}`;
-    elements.selfMana.textContent = `🪙 ${state.me.mana}/${state.me.maxMana || Math.max(state.me.mana, 10)}`;
+    elements.selfMana.textContent = `🪙 ${state.me.mana}/${state.me.maxMana}`;
     renderDesk(elements.selfDesk, state.me.desk, true);
     renderHand(elements.selfHand, state.me.hand);
 

@@ -12,8 +12,7 @@ module.exports = class Player {
         this.name = name;
         this.avatarFilename = avatarFilename;
         this.hp = Player.MAX_HP;
-        this.maxMana = 0;
-        this.mana = 0;
+        this.mana = 3;
         this.hand = [];
         this.desk = [];
     }

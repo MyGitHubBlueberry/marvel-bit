@@ -18,8 +18,7 @@ module.exports = class Match {
 
     startTurn() {
         const activePlayer = this.getActivePlayer();
-        activePlayer.maxMana = Math.min(activePlayer.maxMana + 1, Player.MAX_MANA);
-        activePlayer.mana = activePlayer.maxMana;
+        activePlayer.mana = Math.min(activePlayer.mana + 1, Player.MAX_MANA);
         activePlayer.desk.forEach(card => card.resetTurn());
         const drawnCardId = activePlayer.draw(this.deck)?.baseId;
 
@@ -156,7 +155,7 @@ module.exports = class Match {
                 avatarFilename: me.avatarFilename,
                 hp: me.hp,
                 mana: me.mana,
-                maxMana: me.maxMana,
+                maxMana: Player.MAX_MANA,
                 hand: me.hand,
                 desk: me.desk
             },
