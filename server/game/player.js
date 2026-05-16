@@ -6,11 +6,11 @@ module.exports = class Player {
     static MAX_DESK = 5;
     static MAX_MANA = 10;
 
-    constructor(userId, name = '', avatarFilename = null) {
-        assert.equal(typeof userId, 'number', "userId should be 'number'");
-        this.userId = userId;
-        this.name = name;
-        this.avatarFilename = avatarFilename;
+    constructor(user, passive) {
+        this.userId = user.id;
+        this.name = user.login;
+        this.avatarFilename = user.avatar_path;
+        this.passive = passive;
         this.hp = Player.MAX_HP;
         this.mana = 3;
         this.hand = [];

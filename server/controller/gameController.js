@@ -8,18 +8,34 @@ const Player = require('../game/player');
 
 module.exports = function(io, socket, session) {
     socket.on('get_passive_abilities', async _ => {
+        const playerData = activePlayers.get(session.userId);
         if (!playerData || !playerData.isHost) return;
         const roomData = activeRooms.get(playerData.roomCode);
         if (!roomData || roomData.status === 'PLAYING') return;
 
         try {
             const abilities = await PassiveAbility.getThreeRandomOnes();
+            playerData.abilityNames = abilities.map(ability => ability.name);
             return socket.emit('passive_abilities', abilities);
         } catch (err) {
             console.error(err.message);
             return socket.emit('error_msg', 'Server error. Failed to get passive abilities.');
         }
 
+    });
+
+    socket.on('set_passive_ability', async ability => {
+        const playerData = activePlayers.get(session.userId);
+        if (!playerData || !playerData.isHost) return;
+        const roomData = activeRooms.get(playerData.roomCode);
+        if (!roomData || roomData.status === 'PLAYING') return;
+
+        if (!playerData.abilityNames.contains(ability.name)){
+            //error, invalid ability submited
+        }
+
+        playerData.ability = ability;
+        socket.emit('passive_ability_set');
     });
 
     socket.on('start_match', async _ => {
@@ -97,12 +113,10 @@ async function initializeMatch(user1Id, user2Id, callback) {
 
     const sharedDeck = dbCards.map(dbCard => new CardInstance(dbCard));
     sharedDeck.sort(() => Math.random() - 0.5);
+    const ab1 = activePlayers.get(user1Id).ability;
+    const ab2 = activePlayers.get(user2Id).ability;
 
-    const match = new Match(
-        user1Id, user1.login, user1.avatar_path,
-        user2Id, user2.login, user2.avatar_path,
-        sharedDeck, callback
-    );
+    const match = new Match(user1, ab1, user2, ab2, sharedDeck, callback);
 
     for (let i = 0; i < Player.MAX_HAND; i++) {
         match.player1.draw(match.deck);

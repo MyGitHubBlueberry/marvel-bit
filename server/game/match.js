@@ -4,12 +4,12 @@ const assert = require('node:assert');
 module.exports = class Match {
     static MAX_TIMER = 30000;
 
-    constructor(userId1, name1, avatar1, userId2, name2, avatar2, deck, onStateUpdate) {
-        this.player1 = new Player(userId1, name1, avatar1);
-        this.player2 = new Player(userId2, name2, avatar2);
+    constructor(user1, ability1, user2, ability2, deck, onStateUpdate) {
+        this.player1 = new Player(user1, ability1);
+        this.player2 = new Player(user2, ability2);
         this.deck = deck;
         this.activePlayerId = Date.now() % 2
-            ? userId1 : userId2;
+            ? this.player1.userId : this.player2.userId;
         this.status = 'ONGOING';
         this.turnTimer = null;
         this.winnerId = null;
