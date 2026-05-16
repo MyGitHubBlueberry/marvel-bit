@@ -138,6 +138,67 @@ body {
     font-size: var(--font-size-small);
 }
 
+.server-offline-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg);
+}
+
+.server-offline-overlay[hidden] {
+    display: none;
+}
+
+.server-offline-box {
+    max-width: 30rem;
+    width: 100%;
+    animation: offline-pop 0.15s ease-out;
+}
+
+.server-offline-box .window-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.server-offline-box .offline-icon {
+    font-size: 2rem;
+    text-align: center;
+}
+
+.server-offline-box p {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    line-height: 1.8;
+}
+
+.reconnect-status {
+    color: #2b1a57;
+    opacity: 0.75;
+}
+
+.reconnect-dots::after {
+    content: '';
+    display: inline-block;
+    animation: dots 1.5s steps(4, end) infinite;
+}
+
+@keyframes dots {
+    0%   { content: '';    }
+    25%  { content: '.';   }
+    50%  { content: '..';  }
+    75%  { content: '...'; }
+}
+
+@keyframes offline-pop {
+    from { transform: scale(0.9); opacity: 0; }
+    to   { transform: scale(1);   opacity: 1; }
+}
+
 .login-box {
     max-width: 36rem;
     width: 100%;

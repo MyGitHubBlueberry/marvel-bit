@@ -42,21 +42,40 @@ function setBreadcrumb(screen) {
 
 let isHost = false;
 let roomCode = null;
+let wasDisconnected = false;
 
-//todo: remplace alerts with timeout messages
+function showOfflineModal(statusText) {
+    document.getElementById('server-offline-modal').hidden = false;
+    const el = document.getElementById('reconnect-status');
+    if (el) el.firstChild.textContent = statusText;
+}
 
 socket.on('connect', () => {
+    document.getElementById('server-offline-modal').hidden = true;
     socket.emit('check_status');
     console.log('check_status');
 });
 
+socket.on('disconnect', () => {
+    wasDisconnected = true;
+    showOfflineModal('Reconnecting');
+});
+
+socket.on('connect_error', () => {
+    showOfflineModal('Reconnecting');
+});
+
+socket.on('reconnect_attempt', (attempt) => {
+    showOfflineModal(`Attempt ${attempt}`);
+});
+
 socket.on('no_session', () => {
-    const saved = sessionStorage.getItem('screen');
-    if (saved === 'join') {
-        showJoinScreen();
-    } else {
-        showMainMenu();
-    }
+    socket.disconnect();
+    window.location.href = '/login';
+});
+
+socket.on('restore_menu', () => {
+    showMainMenu();
 });
 
 socket.on('restore_lobby', data => {

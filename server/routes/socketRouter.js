@@ -17,6 +17,7 @@ module.exports = function(server, sessionMiddleware) {
         const session = socket.request.session;
         if (!session || !session.userId) {
             console.log("Unauthorized socket connection rejected.");
+            socket.emit('no_session');
             socket.disconnect(true);
             return;
         }
