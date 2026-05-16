@@ -44,6 +44,9 @@ module.exports = function(server, sessionMiddleware) {
         setupLobbyController(io, socket, session);
         setupGameController(io, socket, session);
 
+        // personal room so postLogout can disconnect this socket
+        socket.join(`user:${session.userId}`);
+
         socket.on('disconnect', _ => {
             const playerData = activePlayers.get(session.userId);
             if (!playerData) return;
@@ -65,22 +68,25 @@ module.exports = function(server, sessionMiddleware) {
                     activePlayers.delete(session.userId);
                 }, 30000);
             } else {
-                console.log(`User ${session.userId} disconnected from lobby. Waiting 5s...`);
-
                 if (!roomData) {
                     activePlayers.delete(session.userId);
                     return;
                 }
-                playerData.disconnectTimer = setTimeout(() => {
+
+                if (playerData.isHost) {
+                    console.log(`Host ${session.userId} disconnected from lobby. Cleaning up immediately.`);
+                    activeRooms.delete(playerData.roomCode);
                     activePlayers.delete(session.userId);
-                    if (playerData.isHost) {
-                        activeRooms.delete(playerData.roomCode);
-                        io.to(playerData.roomCode).emit('room_error', 'The host left the lobby.');
-                    } else if (roomData) {
-                        roomData.guestId = null;
-                        io.to(playerData.roomCode).emit('guest_left');
-                    }
-                }, 5000);
+                    io.to(playerData.roomCode).emit('room_error', 'The host left the lobby.');
+                } else {
+                    console.log(`Guest ${session.userId} disconnected from lobby. Notifying host.`);
+                    roomData.guestId = null;
+                    io.to(playerData.roomCode).emit('guest_left');
+
+                    playerData.disconnectTimer = setTimeout(() => {
+                        activePlayers.delete(session.userId);
+                    }, 5000);
+                }
             }
         });
     });
