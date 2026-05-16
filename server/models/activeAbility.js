@@ -4,6 +4,8 @@ class ActiveAbility extends Model {
     static table = 'active_abilities';
 
     constructor(attrs) {
+        super(attrs);
+
         if (this.id == null
             || ((typeof this.id !== 'number'
                 || this.id < 0
