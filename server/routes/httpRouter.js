@@ -4,6 +4,7 @@ const authController = require('../controller/authController');
 const userController = require('../controller/userController');
 const cardController = require('../controller/cardController');
 const AssetManager = require('../utils/assetManager');
+const { activeRooms, activePlayers } = require('../state');
 const multer = require('multer');
 
 const storage = multer.diskStorage({
@@ -15,7 +16,7 @@ const storage = multer.diskStorage({
     },
 });
 
-const fileFilter = (req, file, cb) => {
+const fileFilter = (_, file, cb) => {
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
     if (allowedTypes.includes(file.mimetype)) {
@@ -32,6 +33,18 @@ const upload = multer({
         fileSize: 2 * 1024 * 1024
     }
 });
+
+const isPlaying = (req, res, next) => {
+    if (!req.session.userId)
+        return res.redirect('/login');
+
+    const playerData = activePlayers.get(req.session.userId);
+
+    if (!playerData || activeRooms.get(playerData.roomCode)?.status !== 'PLAYING')
+        return res.redirect('/login');
+
+    next();
+};
 
 const isAuth = (req, res, next) => {
     if (req.session.userId) {
@@ -51,19 +64,19 @@ const isGuest = (req, res, next) => {
 
 const handleAvatarUpload = (req, res, next) => {
     const uploadMiddleware = upload.single('avatar');
-    
+
     uploadMiddleware(req, res, (err) => {
         if (err) {
-            req.fileValidationError = err.message; 
+            req.fileValidationError = err.message;
         }
-        
-        next(); 
+
+        next();
     });
 };
 
 
 router.get('/', isAuth, userController.getMainPage);
-router.get('/game', isAuth, userController.getGamePage);
+router.get('/game', isPlaying, userController.getGamePage);
 router.post('/avatar', isAuth, handleAvatarUpload, userController.changeAvatar);
 router.get('/debug/cards', isAuth, cardController.getDebugPage);
 router.get('/api/cards', isAuth, cardController.getCardsApi);
@@ -76,7 +89,7 @@ router.post('/registration', isGuest, handleAvatarUpload, authController.postReg
 
 router.post('/logout', isAuth, userController.postLogout);
 
-router.use((req, res) => {
+router.use((_, res) => {
     res.status(404).render('404');
 });
 
