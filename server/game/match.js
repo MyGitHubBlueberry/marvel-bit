@@ -21,13 +21,13 @@ module.exports = class Match {
         activePlayer.mana = Math.min(activePlayer.mana + activePlayer.income,
             activePlayer.max_mana);
         activePlayer.desk.forEach(card => card.resetTurn());
-        const drawnCardIds = [ activePlayer.draw(this.deck)?.baseId ]; 
+        const drawnCardIds = [activePlayer.draw(this.deck)?.baseId];
         if (activePlayer.passive.name === 'GREEDY') {
             let id = null;
             do {
                 id = activePlayer.draw(this.deck)?.baseId;
                 drawnCardIds.push(id);
-            } while(id !== null);
+            } while (id !== null);
         }
 
         clearTimeout(this.turnTimer);
@@ -76,13 +76,15 @@ module.exports = class Match {
         else if (actionType === 'ATTACK_CARD') {
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
             const targetCard = opponent.getCardFromDesk(payload.targetCardId);
-            yourCard.attack(targetCard);
+            const [dealt, received] = yourCard.attack(targetCard);
             eventData = {
                 action: 'CARD_ATTACKED',
                 animationData: {
                     attackerCardId: payload.attackerCardId,
                     targetCardId: payload.targetCardId,
-                    isTargetDead: targetCard.isDead
+                    isTargetDead: targetCard.isDead,
+                    dealtDmg: dealt,
+                    receivedDmg: received
                 }
             };
             opponent.desk = opponent.desk.filter(card => !card.isDead);
@@ -91,7 +93,7 @@ module.exports = class Match {
                 throw new Error("You must attack enemy cards first!");
             }
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
-            const [dealt, recieved] = yourCard.attack(opponent);
+            const [dealt, received] = yourCard.attack(opponent);
             eventData = {
                 action: 'OPPONENT_ATTACKED',
                 animationData: {
@@ -100,7 +102,7 @@ module.exports = class Match {
                     targetId: opponent.userId,
                     isTargetDead: opponent.hp === 0,
                     dealtDmg: dealt,
-                    recievedDmg: recieved,
+                    receivedDmg: received,
                 }
             };
         } else if (actionType === 'END_TURN') {

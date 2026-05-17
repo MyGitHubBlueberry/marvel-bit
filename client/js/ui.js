@@ -62,15 +62,39 @@ export function handleGameEvent(event) {
     if (action === 'CARD_ATTACKED') {
         const attacker = document.querySelector(`[data-card-id="${animationData.attackerCardId}"]`);
         const target = document.querySelector(`[data-card-id="${animationData.targetCardId}"]`);
-        if (attacker) playAnim(attacker, 'anim-attack-up');
-        if (target) playAnim(target, 'anim-damage');
+        if (attacker) {
+            playAnim(attacker, 'anim-attack-up');
+            if (animationData.receivedDmg > 0) spawnDamageFloater(attacker, `-${animationData.receivedDmg}`);
+        }
+        if (target) {
+            playAnim(target, 'anim-damage');
+            if (animationData.dealtDmg > 0) spawnDamageFloater(target, `-${animationData.dealtDmg}`);
+        }
     } else if (action === 'OPPONENT_ATTACKED') {
         const attacker = document.querySelector(`[data-card-id="${animationData.attackerCardId}"]`);
         const target = animationData.attackerId === gameState.current.me.userId ? elements.oppAvatar : elements.selfAvatar;
-        if (attacker) playAnim(attacker, 'anim-attack-up');
-        if (target) playAnim(target, 'anim-damage');
+        if (attacker) {
+            playAnim(attacker, 'anim-attack-up');
+            if (animationData.receivedDmg > 0) spawnDamageFloater(attacker, `-${animationData.receivedDmg}`);
+        }
+        if (target) {
+            playAnim(target, 'anim-damage');
+            if (animationData.dealtDmg > 0) spawnDamageFloater(target, `-${animationData.dealtDmg}`);
+        }
     }
 }
+
+export function spawnDamageFloater(el, text) {
+    const rect = el.getBoundingClientRect();
+    const floater = document.createElement('div');
+    floater.className = 'damage-floater';
+    floater.textContent = text;
+    floater.style.left = (rect.left + rect.width / 2 - 20) + 'px';
+    floater.style.top = (rect.top + rect.height / 2) + 'px';
+    document.body.appendChild(floater);
+    floater.onanimationend = () => floater.remove();
+}
+
 
 export function resetTimer() {
     clearInterval(gameState.timerInterval);
@@ -172,7 +196,7 @@ function renderDesk(container, cards, isSelf) {
         let el = existing.find(e => Number(e.dataset.cardId) === card.id);
         if (el) {
             toKeep.add(el);
-            updateCardStats(el, card);
+            updateCardStats(el, card, isSelf);
         } else {
             el = buildCard(card, isSelf ? 'desk' : 'opp-desk');
             container.appendChild(el);
@@ -185,7 +209,8 @@ function renderDesk(container, cards, isSelf) {
     });
 }
 
-function updateCardStats(el, card) {
+
+function updateCardStats(el, card, isSelfDesk = false) {
     const updateStat = (selector, val) => {
         const statEl = el.querySelector(selector);
         if (statEl && Number(statEl.textContent) !== val) {
@@ -199,7 +224,15 @@ function updateCardStats(el, card) {
     updateStat('.atk', card.atk);
     updateStat('.def', card.def);
     updateStat('.cost', card.cost);
+
+    if (isSelfDesk && card.hasAttackedThisTurn) {
+        el.classList.add('battle-card--exhausted');
+    } else {
+        el.classList.remove('battle-card--exhausted');
+    }
 }
+
+
 
 function renderHand(container, cards) {
     const existing = Array.from(container.querySelectorAll('.battle-card'));
@@ -252,6 +285,9 @@ export function buildCard(card, type) {
     const el = document.createElement('article');
     el.className = `debug-card battle-card ${tier}`;
     if (type === 'hand') el.classList.add('battle-card--hand');
+    if (type === 'desk' && card.hasAttackedThisTurn) {
+        el.classList.add('battle-card--exhausted');
+    }
     el.dataset.cardId = card.id;
 
     el.innerHTML = `

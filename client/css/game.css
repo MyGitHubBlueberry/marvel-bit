@@ -54,14 +54,6 @@ body {
     box-shadow: -5px 0 15px rgba(0, 0, 0, 0.5);
 }
 
-.battle-zone--opponent {
-    background: rgba(0, 0, 0, 0.25);
-}
-
-.battle-zone--self {
-    background: rgba(255, 255, 255, 0.05);
-}
-
 .battle-zone {
     position: relative;
     transition: filter 0.4s ease;
@@ -80,29 +72,28 @@ body {
     z-index: 10;
 }
 
-.battle-center {
-    flex-shrink: 0;
+.sidebar-center {
     display: flex;
     flex-direction: column;
     align-items: center;
-}
-
-.battle-midline {
+    justify-content: center;
+    gap: 40px;
+    flex: 1;
     width: 100%;
-    height: 3px;
-    background: #000;
 }
 
-.deck-area {
+.sidebar-center-group {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 10px;
-    padding: 6px 10px;
-    background: rgba(0, 0, 0, 0.3);
-    width: 100%;
-    box-sizing: border-box;
-    justify-content: space-between;
-    position: relative;
+    gap: 16px;
+}
+
+.deck-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
 }
 
 .deck-pile {
@@ -110,11 +101,6 @@ body {
     width: 90px;
     height: 126px;
     flex-shrink: 0;
-}
-
-.stats {
-    display: flex;
-    gap: 8px;
 }
 
 .deck-card-back {
@@ -225,8 +211,10 @@ body {
     justify-content: center;
     pointer-events: none;
     width: 100%;
-    margin-top: 10px;
+    min-height: 130px;
+    flex: 0 0 auto;
 }
+
 
 .opp-card-back {
     width: 90px;
@@ -394,23 +382,24 @@ body {
 }
 
 .timer {
-    font-size: 0.75rem;
+    font-size: 1rem;
     font-weight: bold;
     color: #f87171;
     user-select: none;
 }
 
 .label-time {
-    font-size: 0.75rem;
+    font-size: 0.85rem;
     color: #e2d9f3;
     user-select: none;
 }
 
 .deck-count {
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     color: #c4b5fd;
     user-select: none;
 }
+
 
 .battle-back-btn {
     font-size: 0.65rem;
@@ -419,14 +408,6 @@ body {
     position: absolute;
     top: 16px;
     left: 16px;
-}
-
-.battle-center-controls {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    z-index: 5;
 }
 
 .battle-status {
@@ -441,12 +422,80 @@ body {
     text-align: center;
 }
 
+.battle-card--used,
+.battle-card--exhausted {
+    filter: brightness(0.6) grayscale(0.4);
+    cursor: not-allowed !important;
+}
+
+.battle-card--exhausted:hover {
+    transform: none !important;
+    box-shadow: none !important;
+}
+
+.battle-desk .battle-card:not(.battle-card--exhausted):hover {
+    transform: scale(1.05) translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+    z-index: 5;
+    cursor: pointer;
+}
+
 .battle-status--yours {
     color: #a3e635;
+    animation: status-pulse 2s infinite ease-in-out;
 }
 
 .battle-status--theirs {
     color: #f87171;
+}
+
+@keyframes status-pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(163, 230, 53, 0);
+    }
+
+    50% {
+        transform: scale(1.05);
+        box-shadow: 0 0 10px 2px rgba(163, 230, 53, 0.4);
+    }
+}
+
+.damage-floater {
+    position: fixed;
+    pointer-events: none;
+    z-index: 2000;
+    font-weight: 900;
+    font-size: 1.5rem;
+    color: #ef4444;
+    text-shadow: 0 0 4px #000, 2px 2px 0 #000;
+    animation: float-up-fade 1s forwards ease-out;
+}
+
+@keyframes float-up-fade {
+    0% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(-60px);
+        opacity: 0;
+    }
+}
+
+.battle-card--target {
+    outline: 4px solid #f87171;
+    box-shadow: 0 0 15px #f87171 !important;
+    cursor: crosshair !important;
+}
+
+.opp-zone--targetable {
+    outline: 2px dashed #f87171;
+    background: rgba(248, 113, 113, 0.1);
+    cursor: crosshair !important;
 }
 
 .game-overlay {
@@ -495,11 +544,6 @@ body {
 
 .status-msg[hidden] {
     display: none;
-}
-
-.battle-card--target {
-    outline: 3px solid #f87171;
-    cursor: crosshair;
 }
 
 .battle-card--active {
@@ -551,16 +595,12 @@ body {
     min-height: 22px;
 }
 
-.opp-zone--targetable {
-    cursor: crosshair;
-    outline: 2px dashed rgba(248, 113, 113, 0.5);
-}
-
 .battle-arena {
     display: flex;
     flex-direction: column;
     flex: 1;
     gap: 0;
+    min-height: 0;
 }
 
 .battle-zone {
@@ -569,7 +609,24 @@ body {
     gap: 8px;
     padding: 8px;
     flex: 1;
+    min-height: 0;
+    overflow: hidden;
 }
+
+.battle-zone--self {
+    background: rgba(255, 255, 255, 0.05);
+    flex: 1;
+    justify-content: flex-end;
+    position: relative;
+}
+
+.battle-zone--opponent {
+    background: rgba(0, 0, 0, 0.25);
+    flex: 1;
+    justify-content: flex-start;
+}
+
+
 
 .battle-midline {
     height: 4px;
@@ -627,15 +684,26 @@ body {
     font-weight: bold;
 }
 
-.battle-desk,
+.battle-desk {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 140px;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+}
+
 .battle-hand {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    min-height: 200px;
+    min-height: 130px;
     align-items: center;
     justify-content: center;
+    flex: 0 0 auto;
 }
+
 
 .deck-container {
     display: flex;
@@ -652,13 +720,4 @@ body {
 #end-turn-btn:disabled {
     opacity: 0.35;
     cursor: not-allowed;
-}
-
-.battle-zone--self {
-    justify-content: flex-end;
-    position: relative;
-}
-
-.battle-zone--opponent {
-    justify-content: flex-start;
 }
