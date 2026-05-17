@@ -21,7 +21,7 @@ module.exports = class Match {
         activePlayer.mana = Math.min(activePlayer.mana + activePlayer.income,
             activePlayer.max_mana);
         activePlayer.desk.forEach(card => card.resetTurn());
-        const drawnCardIds = []; 
+        const drawnCardIds = [ activePlayer.draw(this.deck)?.baseId ]; 
         if (activePlayer.passive.name === 'GREEDY') {
             let id = null;
             do {
