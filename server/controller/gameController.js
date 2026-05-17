@@ -135,9 +135,7 @@ async function initializeMatch(user1Id, user2Id, callback) {
     const data2 = activePlayers.get(user2Id);
 
     const player1 = new Player(user1, data1.passive, data1.active);
-    console.log(player1);
     const player2 = new Player(user2, data2.passive, data2.active);
-    console.log(player2);
 
     const match = new Match(player1, player2, sharedDeck, callback);
 

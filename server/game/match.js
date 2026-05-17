@@ -177,6 +177,8 @@ module.exports = class Match {
         const isPlayer1 = this.player1.userId === requestingUserId;
         const me = isPlayer1 ? this.player1 : this.player2;
         const opponent = isPlayer1 ? this.player2 : this.player1;
+        const { id: _activeId, ...active} = me.active;
+        const { id: _passiveId, ...passive} = me.passive;
 
         return {
             status: this.status,
@@ -192,7 +194,11 @@ module.exports = class Match {
                 mana: me.mana,
                 maxMana: me.max_mana,
                 hand: me.hand,
-                desk: me.desk
+                desk: me.desk,
+                isActiveAbilityUsed: me.usedAbilityThisTurn,
+                turnsTillActiveAbility: me.active.turn_cooldown - me.tunrsSinceAbilityActivated,
+                active: active,
+                passive: passive
             },
 
             opponent: {
