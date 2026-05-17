@@ -21,13 +21,16 @@ module.exports = class Match {
         activePlayer.mana = Math.min(activePlayer.mana + activePlayer.income,
             activePlayer.max_mana);
         activePlayer.desk.forEach(card => card.resetTurn());
-        const drawnCardIds = [ activePlayer.draw(this.deck)?.baseId ]; 
-        if (activePlayer.passive.name === 'GREEDY') {
-            let id = null;
-            do {
-                id = activePlayer.draw(this.deck)?.baseId;
-                drawnCardIds.push(id);
-            } while(id !== null);
+
+        const firstCardId = activePlayer.draw(this.deck)?.baseId;
+        const drawnCardIds = firstCardId != null ? [firstCardId] : null;
+
+        if (activePlayer.passive.name === 'Greedy') {
+            let card;
+
+            while ((card = activePlayer.draw(this.deck))) {
+                drawnCardIds.push(card.baseId);
+            }
         }
 
         clearTimeout(this.turnTimer);
@@ -42,7 +45,7 @@ module.exports = class Match {
             });
         }, Match.MAX_TIMER);
 
-        if (drawnCardIds.length === 0)
+        if (!drawnCardIds)
             return;
 
         this.onStateUpdate({
