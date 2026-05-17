@@ -19,8 +19,9 @@
                 <% if (error) { %>
                     <div class="error-msg"><%= error %></div>
                 <% } %>
+                <div id="js-error" class="error-msg" hidden></div>
 
-                <form action="/login" method="POST">
+                <form id="login-form" action="/login" method="POST">
                     <div class="input-group">
                         <label>LOGIN</label>
                         <input type="text" name="login" autocomplete="login" required class="pixel-input">
@@ -32,12 +33,42 @@
                     </div>
 
                     <div class="button-group">
-                        <button type="submit" class="pixel-btn">SIGN IN</button>
+                        <button type="submit" id="login-btn" class="pixel-btn">SIGN IN</button>
                         <a href="/registration" class="pixel-link">CREATE ACCOUNT</a>
                     </div>
                 </form>
             </div>
         </div>
     </div>
+    <script>
+        const form = document.getElementById('login-form');
+        const btn  = document.getElementById('login-btn');
+        const err  = document.getElementById('js-error');
+        form.addEventListener('submit', async e => {
+            e.preventDefault();
+            document.querySelectorAll('.error-msg').forEach(el => el.hidden = true);
+            btn.disabled = true;
+            try {
+                const res = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams(new FormData(form))
+                });
+                if (res.redirected) {
+                    window.location.href = res.url;
+                } else {
+                    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+                    const msg = doc.querySelector('.error-msg');
+                    err.textContent = msg ? msg.textContent.trim() : 'SERVER ERROR. TRY AGAIN LATER.';
+                    err.hidden = false;
+                    btn.disabled = false;
+                }
+            } catch {
+                err.textContent = 'Server unavailable. We apologize for the inconvenience.';
+                err.hidden = false;
+                btn.disabled = false;
+            }
+        });
+    </script>
 </body>
 </html>

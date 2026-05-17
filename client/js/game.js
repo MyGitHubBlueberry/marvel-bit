@@ -3,8 +3,37 @@ import { gameState } from './state.js';
 import { renderState, handleGameEvent, resetTimer, showOverlay, showStatusMsg, hideStatusMsg, elements } from './ui.js';
 import { initDragAndDrop } from './drag.js';
 
+function showOfflineModal(statusText) {
+    document.getElementById('server-offline-modal').hidden = false;
+    const el = document.getElementById('reconnect-status');
+    if (el) el.firstChild.textContent = statusText;
+}
+
 socket.on('connect', () => {
+    document.getElementById('server-offline-modal').hidden = true;
     socket.emit('check_status');
+});
+
+socket.on('disconnect', () => {
+    showOfflineModal('Reconnecting');
+});
+
+socket.on('connect_error', () => {
+    showOfflineModal('Reconnecting');
+});
+
+socket.on('reconnect_attempt', (attempt) => {
+    showOfflineModal(`Attempt ${attempt}`);
+});
+
+socket.on('no_session', () => {
+    socket.disconnect();
+    window.location.href = '/login';
+});
+
+socket.on('restore_menu', () => {
+    socket.disconnect();
+    window.location.href = '/';
 });
 
 socket.on('restore_game', (state) => {

@@ -44,6 +44,11 @@ const userController = {
                 const io = getIO();
                 const roomData = activeRooms.get(playerData.roomCode);
 
+                if (playerData.disconnectTimer) {
+                    clearTimeout(playerData.disconnectTimer);
+                    playerData.disconnectTimer = null;
+                }
+
                 if (roomData && roomData.status === 'LOBBY' && io) {
                     if (playerData.isHost) {
                         activeRooms.delete(playerData.roomCode);
@@ -55,6 +60,10 @@ const userController = {
                 }
 
                 activePlayers.delete(userId);
+
+                if (io) {
+                    io.to(`user:${userId}`).disconnectSockets(true);
+                }
             }
         }
 

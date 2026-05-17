@@ -5,12 +5,12 @@ const User = require('../models/user');
 module.exports = function(io, socket, session) {
     socket.on('check_status', async _ => {
         const playerData = activePlayers.get(session.userId);
-        if (!playerData) return socket.emit('no_session');
+        if (!playerData) return socket.emit('restore_menu');
 
         const roomData = activeRooms.get(playerData.roomCode);
         if (!roomData) {
             activePlayers.delete(session.userId);
-            return socket.emit('no_session');
+            return socket.emit('restore_menu');
         }
 
         if (playerData.disconnectTimer) {
@@ -98,6 +98,9 @@ module.exports = function(io, socket, session) {
             io.to(playerData.roomCode).emit('room_error', 'The host left the lobby.');
         } else if (roomData) {
             roomData.guestId = null;
+            if (roomData.status === 'SELECTING_PASSIVE') {
+                roomData.status = 'LOBBY';
+            }
             io.to(playerData.roomCode).emit('guest_left');
         }
     });

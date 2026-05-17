@@ -25,7 +25,41 @@ body {
     background-color: #5a448e;
     color: #000;
     margin: 0;
+    position: relative;
+    overflow-x: hidden;
 }
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 100%;
+    left: 50%;
+    width: 250vw;
+    height: 250vh;
+    background-image: url('/static/superhero-pattern.png');
+    background-repeat: space;
+    background-size: 2500px;
+    opacity: 0.12;
+    z-index: -1;
+    pointer-events: none;
+    transform: translate(-50%, -50%) rotate(-15deg);
+    animation: slow-bg-move 50s linear infinite;
+}
+
+@keyframes slow-bg-move {
+    0% {
+        transform: translate(-50%, -50%) rotate(-15deg) scale(1);
+    }
+
+    50% {
+        transform: translate(-48%, -52%) rotate(-15deg) scale(1.05);
+    }
+
+    100% {
+        transform: translate(-50%, -50%) rotate(-15deg) scale(1);
+    }
+}
+
 
 .auth-container {
     min-height: 100vh;
@@ -136,6 +170,85 @@ body {
     color: #2b1a57;
     text-decoration: underline;
     font-size: var(--font-size-small);
+}
+
+.server-offline-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.75);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-lg);
+}
+
+.server-offline-overlay[hidden] {
+    display: none;
+}
+
+.server-offline-box {
+    max-width: 30rem;
+    width: 100%;
+    animation: offline-pop 0.15s ease-out;
+}
+
+.server-offline-box .window-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.server-offline-box .offline-icon {
+    font-size: 2rem;
+    text-align: center;
+}
+
+.server-offline-box p {
+    margin: 0;
+    font-size: var(--font-size-xs);
+    line-height: 1.8;
+}
+
+.reconnect-status {
+    color: #2b1a57;
+    opacity: 0.75;
+}
+
+.reconnect-dots::after {
+    content: '';
+    display: inline-block;
+    animation: dots 1.5s steps(4, end) infinite;
+}
+
+@keyframes dots {
+    0% {
+        content: '';
+    }
+
+    25% {
+        content: '.';
+    }
+
+    50% {
+        content: '..';
+    }
+
+    75% {
+        content: '...';
+    }
+}
+
+@keyframes offline-pop {
+    from {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
 }
 
 .login-box {

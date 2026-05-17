@@ -1,4 +1,5 @@
-const socket = io();
+import { socket } from './api.js';
+
 const options = document.getElementById("options");
 const join = document.getElementById("join");
 const host = document.getElementById("host");
@@ -42,21 +43,40 @@ function setBreadcrumb(screen) {
 
 let isHost = false;
 let roomCode = null;
+let wasDisconnected = false;
 
-//todo: remplace alerts with timeout messages
+function showOfflineModal(statusText) {
+    document.getElementById('server-offline-modal').hidden = false;
+    const el = document.getElementById('reconnect-status');
+    if (el) el.firstChild.textContent = statusText;
+}
 
 socket.on('connect', () => {
+    document.getElementById('server-offline-modal').hidden = true;
     socket.emit('check_status');
     console.log('check_status');
 });
 
+socket.on('disconnect', () => {
+    wasDisconnected = true;
+    showOfflineModal('Reconnecting');
+});
+
+socket.on('connect_error', () => {
+    showOfflineModal('Reconnecting');
+});
+
+socket.on('reconnect_attempt', (attempt) => {
+    showOfflineModal(`Attempt ${attempt}`);
+});
+
 socket.on('no_session', () => {
-    const saved = sessionStorage.getItem('screen');
-    if (saved === 'join') {
-        showJoinScreen();
-    } else {
-        showMainMenu();
-    }
+    socket.disconnect();
+    window.location.href = '/login';
+});
+
+socket.on('restore_menu', () => {
+    showMainMenu();
 });
 
 socket.on('restore_lobby', data => {
@@ -101,7 +121,7 @@ join.addEventListener('submit', event => {
 });
 
 startGameBtn.addEventListener('click', _ => {
-    socket.emit('start_match');
+    socket.emit('get_passive_abilities');
 });
 
 socket.on('match_started', _ => {
@@ -124,6 +144,11 @@ socket.on('guest_left', () => {
     const waitingText = document.getElementById('host-waiting-text');
     waitingText.hidden = false;
     waitingText.removeAttribute('hidden');
+
+    const passiveScreen = document.getElementById('passive-screen');
+    if (passiveScreen) passiveScreen.hidden = true;
+    const mainContainer = document.getElementById('main-container');
+    if (mainContainer) mainContainer.hidden = false;
 });
 
 socket.on('join_error', error => {
@@ -138,6 +163,11 @@ socket.on('room_error', error => {
     if (!isHost) {
         alert(error);
     }
+
+    const passiveScreen = document.getElementById('passive-screen');
+    if (passiveScreen) passiveScreen.hidden = true;
+    const mainContainer = document.getElementById('main-container');
+    if (mainContainer) mainContainer.hidden = false;
 
     showMainMenu();
 });

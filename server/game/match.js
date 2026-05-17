@@ -4,12 +4,12 @@ const assert = require('node:assert');
 module.exports = class Match {
     static MAX_TIMER = 30000;
 
-    constructor(userId1, name1, avatar1, userId2, name2, avatar2, deck, onStateUpdate) {
-        this.player1 = new Player(userId1, name1, avatar1);
-        this.player2 = new Player(userId2, name2, avatar2);
+    constructor(user1, ability1, user2, ability2, deck, onStateUpdate) {
+        this.player1 = new Player(user1, ability1);
+        this.player2 = new Player(user2, ability2);
         this.deck = deck;
         this.activePlayerId = Date.now() % 2
-            ? userId1 : userId2;
+            ? this.player1.userId : this.player2.userId;
         this.status = 'ONGOING';
         this.turnTimer = null;
         this.winnerId = null;
@@ -18,9 +18,17 @@ module.exports = class Match {
 
     startTurn() {
         const activePlayer = this.getActivePlayer();
-        activePlayer.mana = Math.min(activePlayer.mana + 1, Player.MAX_MANA);
+        activePlayer.mana = Math.min(activePlayer.mana + activePlayer.income,
+            activePlayer.max_mana);
         activePlayer.desk.forEach(card => card.resetTurn());
-        const drawnCardId = activePlayer.draw(this.deck)?.baseId;
+        const drawnCardIds = [ activePlayer.draw(this.deck)?.baseId ]; 
+        if (activePlayer.passive.name === 'GREEDY') {
+            let id = null;
+            do {
+                id = activePlayer.draw(this.deck)?.baseId;
+                drawnCardIds.push(id);
+            } while(id !== null);
+        }
 
         clearTimeout(this.turnTimer);
         this.turnTimer = setTimeout(_ => {
@@ -34,14 +42,14 @@ module.exports = class Match {
             });
         }, Match.MAX_TIMER);
 
-        if (drawnCardId == null)
+        if (drawnCardIds.length === 0)
             return;
 
         this.onStateUpdate({
             action: 'CARD_DRAWN',
             animationData: {
                 drawerId: this.activePlayerId,
-                drawnCardId: drawnCardId
+                drawnCardIds: drawnCardIds
             }
         });
     }
@@ -83,14 +91,16 @@ module.exports = class Match {
                 throw new Error("You must attack enemy cards first!");
             }
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
-            yourCard.attack(opponent);
+            const [dealt, recieved] = yourCard.attack(opponent);
             eventData = {
                 action: 'OPPONENT_ATTACKED',
                 animationData: {
                     attackerCardId: payload.attackerCardId,
                     attackerId: userId,
                     targetId: opponent.userId,
-                    isTargetDead: opponent.hp === 0
+                    isTargetDead: opponent.hp === 0,
+                    dealtDmg: dealt,
+                    recievedDmg: recieved,
                 }
             };
         } else if (actionType === 'END_TURN') {
@@ -165,7 +175,7 @@ module.exports = class Match {
                 avatarFilename: me.avatarFilename,
                 hp: me.hp,
                 mana: me.mana,
-                maxMana: Player.MAX_MANA,
+                maxMana: me.max_mana,
                 hand: me.hand,
                 desk: me.desk
             },
@@ -176,7 +186,8 @@ module.exports = class Match {
                 avatarFilename: opponent.avatarFilename,
                 hp: opponent.hp,
                 desk: opponent.desk,
-                handSize: opponent.hand ? opponent.hand.length : 0
+                handSize: opponent.hand ? opponent.hand.length : 0,
+                hand: me.passive.name === 'Open-minded' ? opponent.hand : null
             },
 
             cardsLeftInDeck: this.deck.length

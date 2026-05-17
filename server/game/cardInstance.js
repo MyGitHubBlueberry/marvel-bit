@@ -43,9 +43,14 @@ module.exports = class CardInstance {
             throw new Error(`Dead cards cannot attack.`);
         }
 
-        target.takeDamage(this.atk);
+        let dealt = target.takeDamage(this.atk);
+        let recieved = 0;
+        if (target.isSpiky && !target.isDead) {
+            recieved = this.takeDamage(Math.trunc(dmg * 0.5));
+        }
 
         this.hasAttackedThisTurn = true;
+        return [dealt, recieved];
     }
 
     resetTurn() {
