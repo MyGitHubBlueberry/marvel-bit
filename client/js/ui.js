@@ -101,9 +101,9 @@ export function spawnDamageFloater(el, text) {
 }
 
 
-export function resetTimer() {
+export function resetTimer(secondsLeft = 30) {
     clearInterval(gameState.timerInterval);
-    let seconds = 30;
+    let seconds = secondsLeft;
     elements.timerEl.textContent = seconds;
     gameState.timerInterval = setInterval(() => {
         seconds--;

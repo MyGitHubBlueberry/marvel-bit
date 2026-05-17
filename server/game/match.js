@@ -30,6 +30,7 @@ module.exports = class Match {
             } while (id !== null);
         }
 
+        this.turnStartedAt = Date.now();
         clearTimeout(this.turnTimer);
         this.turnTimer = setTimeout(_ => {
             this.endTurn();
@@ -192,7 +193,10 @@ module.exports = class Match {
                 hand: me.passive.name === 'Open-minded' ? opponent.hand : null
             },
 
-            cardsLeftInDeck: this.deck.length
+            cardsLeftInDeck: this.deck.length,
+            timerSecondsLeft: this.turnStartedAt
+                ? Math.max(0, Math.ceil((Match.MAX_TIMER - (Date.now() - this.turnStartedAt)) / 1000))
+                : Math.ceil(Match.MAX_TIMER / 1000)
         };
     }
 }

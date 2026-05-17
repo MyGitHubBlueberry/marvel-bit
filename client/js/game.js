@@ -38,13 +38,13 @@ socket.on('restore_menu', () => {
 
 socket.on('restore_game', (state) => {
     renderState(state);
-    resetTimer();
+    resetTimer(state.timerSecondsLeft);
 });
 
 socket.on('game_update', (data) => {
     if (data.state) {
         renderState(data.state);
-        resetTimer();
+        resetTimer(data.state.timerSecondsLeft);
     }
     if (data.event) handleGameEvent(data.event);
 });
