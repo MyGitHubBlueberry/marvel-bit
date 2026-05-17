@@ -18,6 +18,7 @@ module.exports = class Player {
         this.hand = [];
         this.desk = [];
         this.tunrsSinceAbilityActivated = 0;
+        this.usedAbilityThisTurn = false;
 
         this.#handleStatAffectingPassive();
     }
@@ -55,7 +56,7 @@ module.exports = class Player {
         return card;
     }
 
-    takeDamage(damage) {
+    takeDamage(damage, _ignoreShields) {
         let random = Math.random();
         if (this.dodgeChance && random > this.dodgeChance)
             return 0; //dodged //todo, let client know it was a dodge
@@ -111,57 +112,84 @@ module.exports = class Player {
         if (this.tunrsSinceAbilityActivated < this.active.turn_cooldown) {
             throw new Error("Can't play ability: cooldown haven't finished yet.")
         }
+        if (this.usedAbilityThisTurn) {
+            throw new Error("Can't play ability: you have used it this turn already.")
+        }
 
         this.mana -= this.active.cost;
-        this.tunrsSinceAbilityActivated--;
-        
+        this.tunrsSinceAbilityActivated = 0;
+        this.usedAbilityThisTurn = true;
+
         switch (this.active.name) {
-            case 'Healer':
+            case 'Healer': {
                 const card = this.desk.find(card => card.id === targetId);
                 if (!card) {
-                    console.error("Couldn't find played this card by id");
+                    console.error("Healer: Couldn't find played card by id");
                     throw new Error('Invalid data');
                 }
                 card.hp = card.baseHp;
                 break;
+            }
             case 'Cleric':
-                this.desk.forEach(card => 
+                this.desk.forEach(card =>
                     card.hp = Math.min(card.baseHp, card.hp + 1));
                 break;
             case 'Alchemist':
                 this.hp = Math.min(player.max_hp, Math.trunc(player.hp * 1.5));
                 break;
-            case 'Brute':
-                // 'All of your played cards can attack ignoring shields for this.active.turn.', 2, 5, false
-                // todo
+            case 'Banshee': {
+                const card = opponent.desk.find(card => card.id === targetId);
+                if (!card) {
+                    console.error("Banshee: Couldn't find enemy's played this card by id");
+                    throw new Error('Invalid data');
+                }
+                card.atk = 1;
                 break;
-            case 'Barbarian':
-                // 'All of your played cards have increase in attack by 50%.', 2, 5, false
-                break;
-            case 'Banshee':
-                // 's cards and leave it with only 1 attack power.", 2, 3, true
-                break;
-            case 'Berserker':
-                // "Selected card can attack 2 times this.active.turn.", 1, 3, true,
-                break;
+            }
             case 'Merchant':
-                // "Get a 50% discount for all of your cards in hand.", 3, 3, false),
+                this.hand.forEach(card => card.cost = Math.floor(card.cost / 2));
                 break;
-            case 'Assassin':
-                // "Gain ability to attack your opponent directly with this.active.card for one turn.", 3, 5, true),
+            case 'Illusionist': {
+                const card = opponent.desk.find(card => card.id === targetId)
+                    || this.desk.find(card => card.id === targetId);
+                if (!card) {
+                    console.error("Illusionist: Couldn't find played card with this id");
+                    throw new Error('Invalid data');
+                }
+                let temp = card.atk;
+                card.atk = card.hp;
+                card.hp = temp;
                 break;
-            case 'Illusionist':
-                // 'Swap the current Attack and HP of any target card.', 1, 2, true
+            }
+            case 'Cultist': {
+                const card = this.desk.find(card => card.id === targetId);
+                if (!card) {
+                    console.error("Cultist: Couldn't find played card with this id");
+                    throw new Error('Invalid data');
+                }
+                this.desk = this.desk.filter(c => c != card);
+                opponent.takeDamage(card.hp);
                 break;
-            case 'Cryomancer':
-                // 'Freeze an enemy card in ice. It cannot attack or use abilities next turn.', 2, 3, true
+            }
+            case 'Windmage': {
+                const card = opponent.desk.find(card => card.id === targetId);
+                if (!card) {
+                    console.error("Windmage: Couldn't find opponet played card with this id");
+                    throw new Error('Invalid data');
+                }
+                opponent.desk = opponent.desk.filter(c => c != card);
+                opponent.hand.push(card);
                 break;
-            case 'Cultist':
-                // 'Destroy one of your own active cards to deal its remaining HP as direct damage to the opponent.', 3, 4, true
+            }
+            case 'Cryomancer': {
+                const card = opponent.desk.find(card => card.id === targetId);
+                if (!card) {
+                    console.error("Cryomancer: Couldn't find opponet played card with this id");
+                    throw new Error('Invalid data');
+                }
+                card.isFrozen = true;
                 break;
-            case 'Windmage':
-                // 'Return an enemy card from the board back into their hand.', 3, 4, true
-                break;
+            }
         }
     }
 }

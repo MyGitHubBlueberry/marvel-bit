@@ -95,7 +95,7 @@ VALUES
     ('Merchant', "Get a 50% discount for all of your cards in hand.", 3, 3, false),
     ('Assassin', "Gain ability to attack your opponent directly with this card for one turn.", 3, 5, true),
     ('Illusionist', 'Swap the current Attack and HP of any target card.', 1, 2, true),
-    ('Cryomancer', 'Freeze an enemy card in ice. It cannot attack or use abilities next turn.', 2, 3, true),
+    ('Cryomancer', 'Freeze an enemy card in ice. It cannot attack next turn.', 2, 3, true),
     ('Cultist', 'Destroy one of your own active cards to deal its remaining HP as direct damage to the opponent.', 3, 4, true),
     ('Windmage', 'Return an enemy card from the board back into their hand.', 3, 4, true)
 ON DUPLICATE KEY UPDATE

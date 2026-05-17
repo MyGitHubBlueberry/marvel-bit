@@ -20,10 +20,11 @@ module.exports = class CardInstance {
 
         this.isDead = false;
         this.hasAttackedThisTurn = true;
+        this.#resetAbilityFlags();
     }
 
-    takeDamage(rawDamage) {
-        const actualDamage = Math.max(0, rawDamage - this.def);
+    takeDamage(damage, ignoreShields) {
+        const actualDamage = Math.max(0, damage - ignoreShields ? this.def : 0);
 
         this.hp -= actualDamage;
 
@@ -35,25 +36,55 @@ module.exports = class CardInstance {
         return actualDamage;
     }
 
-    attack(target) {
-        if (this.hasAttackedThisTurn) {
+    attack(target, ability) {
+        this.#activateAbility(ability);
+        if (this.isFrozen) {
+            throw new Error(`${this.name} is frozen. It can't attack this turn.`);
+        }
+        if (this.hasAttackedThisTurn && !this.hasAdditionalAttack) {
             throw new Error(`${this.name} has already attacked this turn.`);
         }
         if (this.isDead) {
             throw new Error(`Dead cards cannot attack.`);
         }
 
-        let dealt = target.takeDamage(this.atk);
+        let dealt = target.takeDamage(this.atk
+            + Math.trunc((this.attackBonus ?? 0) * this.atk), this.ignoreShields);
         let recieved = 0;
         if (target.isSpiky && !target.isDead) {
             recieved = this.takeDamage(Math.trunc(dealt * 0.5));
         }
 
+        if (this.hasAttackedThisTurn)
+            this.hasAdditionalAttack = false;
         this.hasAttackedThisTurn = true;
         return [dealt, recieved];
     }
 
+    #activateAbility(ability) {
+        switch (ability) {
+            case 'Brute':
+                this.ignoreShields = true;
+                break;
+            case 'Barbarian':
+                this.attackBonus = 0.5;
+                break;
+            case 'Berserker':
+                this.hasAdditionalAttack = false;
+                break;
+        }
+    }
+
+    #resetAbilityFlags() {
+        this.isFrozen = false;
+        this.ignoreShields = false;
+        this.hasAdditionalAttack = false;
+        this.canAttackOpponentDirectly = false;
+        this.attackBonus = 0;
+    }
+
     resetTurn() {
         this.hasAttackedThisTurn = false;
+        this.#resetAbilityFlags();
     }
 }

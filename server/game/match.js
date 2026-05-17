@@ -79,7 +79,10 @@ module.exports = class Match {
         else if (actionType === 'ATTACK_CARD') {
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
             const targetCard = opponent.getCardFromDesk(payload.targetCardId);
-            yourCard.attack(targetCard);
+            yourCard.attack(targetCard,
+                player.usedAbilityThisTurn
+                    ? player.active.name
+                    : null);
             eventData = {
                 action: 'CARD_ATTACKED',
                 animationData: {
@@ -90,10 +93,13 @@ module.exports = class Match {
             };
             opponent.desk = opponent.desk.filter(card => !card.isDead);
         } else if (actionType === 'ATTACK_OPPONENT') {
-            if (opponent.desk.length > 0) {
+            const yourCard = player.getCardFromDesk(payload.attackerCardId);
+            const canAttackDirectly = player.usedAbilityThisTurn 
+                && player.active.name === 'Assassin'
+                && yourCard.canAttackOpponentDirectly
+            if (opponent.desk.length > 0 && !canAttackDirectly) {
                 throw new Error("You must attack enemy cards first!");
             }
-            const yourCard = player.getCardFromDesk(payload.attackerCardId);
             const [dealt, recieved] = yourCard.attack(opponent);
             eventData = {
                 action: 'OPPONENT_ATTACKED',
@@ -126,7 +132,9 @@ module.exports = class Match {
     }
 
     endTurn() {
-        this.getActivePlayer().tunrsSinceAbilityActivated++;
+        const player = this.getActivePlayer();
+        player.tunrsSinceAbilityActivated++;
+        player.usedAbilityThisTurn = false;
         this.activePlayerId = this.activePlayerId === this.player1.userId
             ? this.player2.userId
             : this.player1.userId;
