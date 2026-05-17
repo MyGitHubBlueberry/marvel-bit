@@ -31,7 +31,7 @@ export function renderState(state) {
     renderAvatar(elements.oppAvatar, state.opponent.name, state.opponent.avatarFilename);
     elements.oppName.textContent = state.opponent.name;
     elements.oppHp.textContent = `❤ ${state.opponent.hp}`;
-    renderOppHand(state.opponent.handSize);
+    renderOppHand(state.opponent.handSize, state.opponent.hand);
     renderDesk(elements.oppDesk, state.opponent.desk, false);
 
     elements.selfHp.textContent = `❤ ${state.me.hp}`;
@@ -122,13 +122,18 @@ function renderAvatar(el, name, avatarFilename) {
     }
 }
 
-function renderOppHand(handSize) {
+function renderOppHand(handSize, hand) {
     elements.oppHand.innerHTML = '';
-    const arr = Array.from({ length: handSize });
-    arr.forEach((_, i) => {
-        const el = document.createElement('div');
-        el.className = 'opp-card-back battle-card battle-card--hand';
-        el.innerHTML = `<div class="opp-card-back-inner"></div>`;
+    const arr = hand ? hand : Array.from({ length: handSize });
+    arr.forEach((card, i) => {
+        let el;
+        if (hand) {
+            el = buildCard(card, 'hand');
+        } else {
+            el = document.createElement('div');
+            el.className = 'opp-card-back battle-card battle-card--hand';
+            el.innerHTML = `<div class="opp-card-back-inner"></div>`;
+        }
 
         const mid = (arr.length - 1) / 2;
         const dist = i - mid;
@@ -141,6 +146,7 @@ function renderOppHand(handSize) {
         elements.oppHand.appendChild(el);
     });
 }
+
 function renderDesk(container, cards, isSelf) {
     const existing = Array.from(container.querySelectorAll('.battle-card'));
     const toKeep = new Set();
