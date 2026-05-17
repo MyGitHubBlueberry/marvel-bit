@@ -1,8 +1,14 @@
+@import url('./bg-animation.css');
+
+body {
+    background-color: #2b1a57;
+}
+
 .battle-page {
     display: flex;
     flex-direction: column;
     height: 100vh;
-    background: #2b1a57;
+    background: transparent;
     box-sizing: border-box;
     overflow: hidden;
     position: relative;
@@ -17,23 +23,6 @@
 .timer {
     font-weight: bold;
     color: #f87171;
-}
-
-.battle-page::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 250vw;
-    height: 250vh;
-    background-image: url('/static/superhero-pattern.png');
-    background-repeat: space;
-    background-size: 2500px;
-    opacity: 0.12;
-    z-index: 0;
-    pointer-events: none;
-    transform: translate(-50%, -50%) rotate(-15deg);
-    animation: slow-bg-move 50s linear infinite;
 }
 
 .battle-main {
