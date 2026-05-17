@@ -363,6 +363,17 @@ body {
     transform: translateY(-2px);
 }
 
+.battle-card--playable {
+    border-color: #facc15;
+    box-shadow: 0 0 8px 2px rgba(250, 204, 21, 0.7);
+    cursor: grab;
+}
+
+.battle-card--playable:hover {
+    transform: translateY(-8px) rotate(0deg) !important;
+    box-shadow: 0 0 14px 4px rgba(250, 204, 21, 0.9);
+}
+
 .battle-card__name {
     font-weight: bold;
     word-break: break-word;

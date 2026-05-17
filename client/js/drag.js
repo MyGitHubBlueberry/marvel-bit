@@ -27,6 +27,8 @@ export function initDragAndDrop() {
         if (!cardEl) return;
 
         if (cardEl.closest('#self-hand')) {
+            const cost = Number(cardEl.dataset.cost);
+            if (!isNaN(cost) && cost > gameState.current.me.mana) return;
             dragType = 'hand';
         } else if (cardEl.closest('#self-desk')) {
             dragType = 'attack';
@@ -79,6 +81,11 @@ export function initDragAndDrop() {
 
             if (elemBelow && elemBelow.closest('#self-desk')) {
                 socket.emit('play_card', { cardId: Number(gameState.draggedCardEl.dataset.cardId) });
+                gameState.draggedCardEl.style.position = '';
+                gameState.draggedCardEl.style.left = '';
+                gameState.draggedCardEl.style.top = '';
+                gameState.draggedCardEl.style.zIndex = '';
+                gameState.draggedCardEl.style.margin = '';
             } else {
                 gameState.draggedCardEl.style.position = '';
                 gameState.draggedCardEl.style.left = '';

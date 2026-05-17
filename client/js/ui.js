@@ -41,6 +41,11 @@ export function renderState(state) {
 
     elements.deckCount.textContent = `${state.cardsLeftInDeck} cards left`;
 
+    elements.selfHand.querySelectorAll('.battle-card').forEach(el => {
+        const cost = Number(el.dataset.cost);
+        el.classList.toggle('battle-card--playable', state.myTurn && cost <= state.me.mana);
+    });
+
     elements.turnStatus.textContent = state.myTurn ? 'YOUR TURN' : "OPP. TURN";
     elements.turnStatus.className = `battle-status ${state.myTurn ? 'battle-status--yours' : 'battle-status--theirs'}`;
     elements.endTurnBtn.disabled = !state.myTurn;
@@ -253,6 +258,7 @@ export function buildCard(card, type) {
     el.className = `debug-card battle-card ${tier}`;
     if (type === 'hand') el.classList.add('battle-card--hand');
     el.dataset.cardId = card.id;
+    if (type === 'hand') el.dataset.cost = card.cost;
 
     el.innerHTML = `
         ${type === 'hand' || type === 'debug' ? `<div class="card-stat cost">${card.cost}</div>` : ''}
