@@ -392,6 +392,83 @@ body {
     cursor: not-allowed;
 }
 
+.ability-panel {
+    background: rgba(124, 58, 237, 0.1);
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    min-width: 200px;
+}
+
+.ability-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+.ability-name {
+    font-weight: bold;
+    color: #fff;
+    font-size: 0.9rem;
+}
+
+.ability-cost {
+    color: #fbbf24;
+    font-weight: bold;
+    font-size: 0.85rem;
+}
+
+.ability-btn {
+    width: 100%;
+    font-size: 0.85rem;
+    padding: 8px;
+}
+
+.ability-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.ability-btn--ready {
+    background: #7c3aed;
+    color: #fff;
+    box-shadow: 0 0 10px #7c3aed;
+    animation: ability-pulse 2s infinite ease-in-out;
+}
+
+.ability-btn--targeting {
+    background: #ef4444;
+    box-shadow: 0 0 15px #ef4444;
+}
+
+.ability-cooldown {
+    margin-top: 4px;
+    font-size: 0.75rem;
+    color: #c4b5fd;
+}
+
+.battle-card--valid-target {
+    outline: 4px solid #a3e635;
+    box-shadow: 0 0 15px #a3e635 !important;
+    cursor: crosshair !important;
+}
+
+@keyframes ability-pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 10px #7c3aed;
+    }
+
+    50% {
+        transform: scale(1.02);
+        box-shadow: 0 0 20px #a78bfa;
+    }
+}
+
 .timer {
     font-size: 1rem;
     font-weight: bold;

@@ -96,10 +96,15 @@ module.exports = class Match {
             opponent.desk = opponent.desk.filter(card => !card.isDead);
         } else if (actionType === 'ATTACK_OPPONENT') {
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
+            console.log('YOUR CARD', yourCard);
             const canAttackDirectly = player.usedAbilityThisTurn
                 && player.active.name === 'Assassin'
                 && yourCard.canAttackOpponentDirectly
+
+            console.log('CAN ATTACK DIRECTLY', canAttackDirectly);
             if (opponent.desk.length > 0 && !canAttackDirectly) {
+                console.log('OPPONENT DESK', opponent.desk);
+                console.log('CAN ATTACK DIRECTLY', canAttackDirectly);
                 throw new Error("You must attack enemy cards first!");
             }
             const [dealt, received] = yourCard.attack(opponent);
@@ -115,8 +120,16 @@ module.exports = class Match {
                 }
             };
         } else if (actionType === 'ACTIVATE_ABILITY') {
-            this.getActivePlayer()
-                .useAbility(this.getOpponent(), payload?.targetId);
+            const player = this.getActivePlayer();
+            player.useAbility(this.getOpponent(), payload?.targetId);
+            eventData = {
+                action: 'ABILITY_ACTIVATED',
+                animationData: {
+                    userId,
+                    abilityName: player.active.name,
+                    targetId: payload?.targetId
+                }
+            };
         } else if (actionType === 'END_TURN') {
             this.endTurn();
             eventData = {

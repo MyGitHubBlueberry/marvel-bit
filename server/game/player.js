@@ -135,7 +135,7 @@ module.exports = class Player {
                     card.hp = Math.min(card.baseHp, card.hp + 1));
                 break;
             case 'Alchemist':
-                this.hp = Math.min(player.max_hp, Math.trunc(player.hp * 1.5));
+                this.hp = Math.min(this.max_hp, Math.trunc(this.hp * 1.5));
                 break;
             case 'Banshee': {
                 const card = opponent.desk.find(card => card.id === targetId);
@@ -149,6 +149,19 @@ module.exports = class Player {
             case 'Merchant':
                 this.hand.forEach(card => card.cost = Math.floor(card.cost / 2));
                 break;
+            case 'Assassin': {
+                const card = this.desk.find(card => card.id === targetId);
+                if (!card) throw new Error('Invalid data');
+                card.canAttackOpponentDirectly = true;
+                break;
+            }
+            case 'Berserker': {
+                const card = this.desk.find(card => card.id === targetId);
+                if (!card) throw new Error('Invalid data');
+                card.hasAdditionalAttack = true;
+                card.hasAttackedThisTurn = false;
+                break;
+            }
             case 'Illusionist': {
                 const card = opponent.desk.find(card => card.id === targetId)
                     || this.desk.find(card => card.id === targetId);

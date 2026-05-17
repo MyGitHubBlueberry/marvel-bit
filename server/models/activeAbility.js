@@ -39,7 +39,12 @@ class ActiveAbility extends Model {
             throw new ValidationError('Description is invalid');
         }
 
-        this.has_target = this.has_target || false;
+        const validTargetTypes = ['NONE', 'ENEMY_CARD', 'YOUR_CARD', 'ANY_CARD'];
+        if (this.target_type && !validTargetTypes.includes(this.target_type)) {
+            throw new ValidationError('Target type is invalid');
+        }
+
+        this.target_type = this.target_type || 'NONE';
     }
 
     static async getRandom() {

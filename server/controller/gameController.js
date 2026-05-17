@@ -7,7 +7,7 @@ const Match = require('../game/match');
 const { activeRooms, activePlayers } = require('../state');
 const Player = require('../game/player');
 
-module.exports = function(io, socket, session) {
+module.exports = function (io, socket, session) {
     socket.on('get_passive_abilities', async _ => {
         const playerData = activePlayers.get(session.userId);
         if (!playerData || !playerData.isHost) return;
@@ -49,7 +49,7 @@ module.exports = function(io, socket, session) {
 
         try {
             playerData.active = await ActiveAbility.getRandom();
-        } catch(err) {
+        } catch (err) {
             console.log(err.message);
             return socket.emit('error_msg', 'Server error');
         }
@@ -96,7 +96,6 @@ module.exports = function(io, socket, session) {
             }
             activeRooms.delete(playerData.roomCode);
 
-            // Clean up the other player too
             const otherUserId = playerData.isHost ? roomData.guestId : roomData.hostId;
             if (otherUserId) activePlayers.delete(otherUserId);
         }

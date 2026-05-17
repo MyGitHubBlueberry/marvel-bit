@@ -21,6 +21,21 @@ export function initDragAndDrop() {
     const dragPath = dragSvg.querySelector('#drag-arrow-path');
 
     document.addEventListener('pointerdown', (e) => {
+        if (gameState.isTargetingAbility) {
+            const validTarget = e.target.closest('.battle-card--valid-target');
+            if (validTarget) {
+                socket.emit('activate_ability', { targetId: Number(validTarget.dataset.cardId) });
+                gameState.isTargetingAbility = false;
+                import('./ui.js').then(ui => ui.renderState(gameState.current));
+                return;
+            }
+            if (!e.target.closest('#ability-btn')) {
+                gameState.isTargetingAbility = false;
+                import('./ui.js').then(ui => ui.renderState(gameState.current));
+            }
+            return;
+        }
+
         if (!gameState.current || !gameState.current.myTurn) return;
 
         const cardEl = e.target.closest('.battle-card');

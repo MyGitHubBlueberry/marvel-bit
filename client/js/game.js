@@ -72,6 +72,31 @@ elements.endTurnBtn.addEventListener('click', () => {
     elements.endTurnBtn.disabled = true;
 });
 
+elements.abilityBtn.addEventListener('click', () => {
+    const state = gameState.current;
+    if (!state) return;
+
+    const ability = state.me.active;
+    const cd = state.me.turnsTillActiveAbility;
+    const canUse = state.myTurn && !state.me.isActiveAbilityUsed && cd <= 0 && state.me.mana >= ability.cost;
+
+    if (gameState.isTargetingAbility) {
+        gameState.isTargetingAbility = false;
+        renderState(state);
+        return;
+    }
+
+    if (!canUse) return;
+
+    if (ability.target_type === 'NONE') {
+        socket.emit('activate_ability');
+    } else {
+        gameState.isTargetingAbility = true;
+        gameState.abilityTargetType = ability.target_type;
+        renderState(state);
+    }
+});
+
 elements.backBtn.addEventListener('click', () => {
     socket.emit('leave_game');
     window.location.href = '/';
