@@ -18,9 +18,17 @@ module.exports = class Match {
 
     startTurn() {
         const activePlayer = this.getActivePlayer();
-        activePlayer.mana = Math.min(activePlayer.mana + 1, Player.MAX_MANA);
+        activePlayer.mana = Math.min(activePlayer.mana + activePlayer.income,
+            activePlayer.max_mana);
         activePlayer.desk.forEach(card => card.resetTurn());
-        const drawnCardId = activePlayer.draw(this.deck)?.baseId;
+        const drawnCardIds = []; 
+        if (activePlayer.passive.name === 'GREEDY') {
+            let id = null;
+            do {
+                id = activePlayer.draw(this.deck)?.baseId;
+                drawnCardIds.push(id);
+            } while(id !== null);
+        }
 
         clearTimeout(this.turnTimer);
         this.turnTimer = setTimeout(_ => {
@@ -34,14 +42,14 @@ module.exports = class Match {
             });
         }, Match.MAX_TIMER);
 
-        if (drawnCardId == null)
+        if (drawnCardIds.length === 0)
             return;
 
         this.onStateUpdate({
             action: 'CARD_DRAWN',
             animationData: {
                 drawerId: this.activePlayerId,
-                drawnCardId: drawnCardId
+                drawnCardIds: drawnCardIds
             }
         });
     }
@@ -165,7 +173,7 @@ module.exports = class Match {
                 avatarFilename: me.avatarFilename,
                 hp: me.hp,
                 mana: me.mana,
-                maxMana: Player.MAX_MANA,
+                maxMana: me.max_mana,
                 hand: me.hand,
                 desk: me.desk
             },
@@ -176,7 +184,8 @@ module.exports = class Match {
                 avatarFilename: opponent.avatarFilename,
                 hp: opponent.hp,
                 desk: opponent.desk,
-                handSize: opponent.hand ? opponent.hand.length : 0
+                handSize: opponent.hand ? opponent.hand.length : 0,
+                hand: me.passive.name === 'Open-minded' ? opponent.hand : null
             },
 
             cardsLeftInDeck: this.deck.length

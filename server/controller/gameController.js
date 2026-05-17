@@ -45,7 +45,7 @@ module.exports = function(io, socket, session) {
         const roomData = activeRooms.get(playerData.roomCode);
         if (!roomData || roomData.status !== 'SELECTING_PASSIVE') return;
 
-        if (!playerData.abilityNames.includes(ability.name)){
+        if (!playerData.abilityNames.includes(ability.name)) {
             return socket.emit('error_msg', 'Invalid passive ability.');
         }
 
@@ -129,11 +129,13 @@ async function initializeMatch(user1Id, user2Id, callback) {
 
     const match = new Match(user1, ab1, user2, ab2, sharedDeck, callback);
 
-    for (let i = 0; i < Player.MAX_HAND; i++) {
+    for (let i = 0; i < match.player1.max_hand; i++) {
         match.player1.draw(match.deck);
-        match.player2.draw(match.deck);
     }
 
+    for (let i = 0; i < match.player2.max_hand; i++) {
+        match.player2.draw(match.deck);
+    }
     match.startTurn();
 
     return match;

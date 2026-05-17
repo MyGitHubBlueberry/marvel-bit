@@ -68,7 +68,8 @@ VALUES
     ('Big handed', 'Gives you ability to have 1 more card in the hand than usual.'),
     ('Beefy', 'Increase your life by 50%.'),
     ('Tactical', 'Gives you ability to attack immidiately after playing a card.'),
-    ('Spiky', 'Hitting your cards causes them to deal 25% of recived damage back, assuming they live after impact.'),
-    ('Open-minded', 'You see your opponet cards')
+    ('Spiky', 'Hitting your cards causes them to deal 50% of recived damage back, assuming they live after impact.'),
+    ('Open-minded', 'You see your opponet cards'),
+    ('Greedy', 'Allows you to draw cards until your hand is full, not just 1 at a time')
 ON DUPLICATE KEY UPDATE
     description = VALUES(description);
