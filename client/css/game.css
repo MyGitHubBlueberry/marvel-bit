@@ -70,6 +70,15 @@ body {
     background: rgba(0, 0, 0, 0.35);
     pointer-events: none;
     z-index: 10;
+    transition: opacity 0.4s ease;
+}
+
+body.is-attacking .battle-zone--opponent.battle-zone--waiting {
+    filter: brightness(1) saturate(1);
+}
+
+body.is-attacking .battle-zone--opponent.battle-zone--waiting::after {
+    opacity: 0;
 }
 
 .sidebar-center {
@@ -698,7 +707,6 @@ body {
     padding: 8px;
     flex: 1;
     min-height: 0;
-    overflow: hidden;
 }
 
 .battle-zone--self {

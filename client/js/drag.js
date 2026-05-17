@@ -74,6 +74,7 @@ export function initDragAndDrop() {
             dragSvg.style.display = 'block';
             updateArrow(e.clientX, e.clientY);
             cardEl.classList.add('battle-card--active');
+            document.body.classList.add('is-attacking');
         }
     });
 
@@ -152,6 +153,7 @@ export function initDragAndDrop() {
 
         gameState.draggedCardEl = null;
         dragType = null;
+        document.body.classList.remove('is-attacking');
     });
 
     function updateArrow(x, y) {
