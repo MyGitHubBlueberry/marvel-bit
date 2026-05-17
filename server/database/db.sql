@@ -89,11 +89,11 @@ VALUES
     ('Cleric', 'Heal all of your cards by 1 hp.', 0, 1, 'NONE'),
     ('Alchemist', "Heal yourself by 50% of your max hp. Can't exceed your max hp.", 3, 4, 'NONE'),
     ('Brute', 'All of your played cards can attack ignoring shields for this turn.', 2, 5, 'NONE'),
-    ('Barbarian', 'All of your played cards have increase in attack by 50%.', 2, 5, 'NONE'),
+    ('Barbarian', 'All of your played cards have increase in attack by 50%.', 2, 5, 'NONE'), -- WORKING
     ('Banshee', "Break the spirit of one of the opponent's cards and leave it with only 1 attack power.", 2, 3, 'ENEMY_CARD'),
     ('Berserker', "Selected card can attack 2 times this turn.", 1, 3, 'YOUR_CARD'),
     ('Merchant', "Get a 50% discount for all of your cards in hand.", 3, 3, 'NONE'), -- WORKING
-    ('Assassin', "Gain ability to attack your opponent directly with this card for one turn.", 3, 5, 'YOUR_CARD'),
+    ('Assassin', "Gain ability to attack your opponent directly with this card for one turn.", 3, 5, 'YOUR_CARD'), -- WORKING
     ('Illusionist', 'Swap the current Attack and HP of any target card.', 1, 2, 'ANY_CARD'), -- WORKING
     ('Cryomancer', 'Freeze an enemy card in ice. It cannot attack next turn.', 2, 3, 'ENEMY_CARD'),
     ('Cultist', 'Destroy one of your own active cards to deal its remaining HP as direct damage to the opponent.', 3, 4, 'YOUR_CARD'),

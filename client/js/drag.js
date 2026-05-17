@@ -74,7 +74,8 @@ export function initDragAndDrop() {
             dragSvg.style.display = 'block';
             updateArrow(e.clientX, e.clientY);
             cardEl.classList.add('battle-card--active');
-            document.body.classList.add('is-attacking');
+
+            if (elements.oppZone) elements.oppZone.classList.remove('battle-zone--waiting');
         }
     });
 
@@ -135,6 +136,10 @@ export function initDragAndDrop() {
             dragSvg.style.display = 'none';
             gameState.draggedCardEl.classList.remove('battle-card--active');
 
+            if (elements.oppZone && gameState.current.myTurn) {
+                elements.oppZone.classList.add('battle-zone--waiting');
+            }
+
             const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
             if (elemBelow) {
                 const oppCard = elemBelow.closest('#opp-desk .battle-card');
@@ -153,7 +158,6 @@ export function initDragAndDrop() {
 
         gameState.draggedCardEl = null;
         dragType = null;
-        document.body.classList.remove('is-attacking');
     });
 
     function updateArrow(x, y) {

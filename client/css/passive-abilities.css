@@ -33,7 +33,7 @@
         radial-gradient(2px 2px at 160px 120px, #ffffff, rgba(0, 0, 0, 0));
     background-repeat: repeat;
     background-size: 200px 200px;
-    animation: stars-scroll 10s linear infinite;
+    animation: stars-scroll 10s linear infinite alternate;
     z-index: 0;
 }
 

@@ -129,6 +129,10 @@ export function handleGameEvent(event) {
         const source = animationData.userId === gameState.current.me.userId ? elements.selfAvatar : elements.oppAvatar;
         spawnDamageFloater(source, animationData.abilityName, '#a78bfa');
 
+        if (animationData.abilityName === 'Barbarian' && animationData.userId === gameState.current.me.userId) {
+            renderDesk(elements.selfDesk, gameState.current.me.desk, true);
+        }
+
         if (animationData.targetId) {
             const target = document.querySelector(`[data-card-id="${animationData.targetId}"]`);
             if (target) {
@@ -285,6 +289,12 @@ function updateCardStats(el, card, isSelfDesk = false) {
     } else {
         el.classList.remove('battle-card--exhausted');
     }
+
+    if (card.attackBonus > 0) {
+        el.classList.add('battle-card--barbarian');
+    } else {
+        el.classList.remove('battle-card--barbarian');
+    }
 }
 
 
@@ -342,6 +352,9 @@ export function buildCard(card, type) {
     if (type === 'hand') el.classList.add('battle-card--hand');
     if (type === 'desk' && card.hasAttackedThisTurn) {
         el.classList.add('battle-card--exhausted');
+    }
+    if (card.attackBonus > 0) {
+        el.classList.add('battle-card--barbarian');
     }
     el.dataset.cardId = card.id;
     if (type === 'hand') el.dataset.cost = card.cost;

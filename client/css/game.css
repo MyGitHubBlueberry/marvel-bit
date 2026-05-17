@@ -70,15 +70,6 @@ body {
     background: rgba(0, 0, 0, 0.35);
     pointer-events: none;
     z-index: 10;
-    transition: opacity 0.4s ease;
-}
-
-body.is-attacking .battle-zone--opponent.battle-zone--waiting {
-    filter: brightness(1) saturate(1);
-}
-
-body.is-attacking .battle-zone--opponent.battle-zone--waiting::after {
-    opacity: 0;
 }
 
 .sidebar-center {
@@ -527,14 +518,19 @@ body.is-attacking .battle-zone--opponent.battle-zone--waiting::after {
 
 .battle-card--exhausted:hover {
     transform: none !important;
-    box-shadow: none !important;
 }
 
 .battle-desk .battle-card:not(.battle-card--exhausted):hover {
     transform: scale(1.05) translateY(-5px);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
     z-index: 5;
     cursor: pointer;
+}
+
+.battle-card.debug-card.battle-card--barbarian {
+    --card-color: #ef4444;
+    box-shadow: 
+        0 -3px 0 0 #ef4444, 0 3px 0 0 #ef4444, -3px 0 0 0 #ef4444, 3px 0 0 0 #ef4444,
+        0 -6px 0 -3px var(--card-color), 0 6px 0 -3px var(--card-color), -6px 0 0 -3px var(--card-color), 6px 0 0 -3px var(--card-color);
 }
 
 .battle-status--yours {
@@ -707,6 +703,7 @@ body.is-attacking .battle-zone--opponent.battle-zone--waiting::after {
     padding: 8px;
     flex: 1;
     min-height: 0;
+    overflow: hidden;
 }
 
 .battle-zone--self {
