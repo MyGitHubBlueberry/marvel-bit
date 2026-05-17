@@ -22,6 +22,12 @@ CREATE TABLE IF NOT EXISTS cards (
     cost INT UNSIGNED
 );
 
+CREATE TABLE IF NOT EXISTS passive_abilities (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    name VARCHAR(30) UNIQUE NOT NULL,
+    description TEXT
+);
+
 INSERT INTO cards (name, description, picture_path, hp, atk, def, cost)
 VALUES
     ('Ant-Man', 'Cheap utility fighter.', 'ant-man.png', 2, 2, 0, 1),
@@ -51,3 +57,19 @@ ON DUPLICATE KEY UPDATE
     atk = VALUES(atk),
     def = VALUES(def),
     cost = VALUES(cost);
+
+INSERT INTO passive_abilities (name, description)
+VALUES
+    ('Invested', 'Double your income. Recive +2 mana each turn instead of +1.'),
+    ('Prepared', 'Start with your mana fully regenerated.'),
+    ('Resistant', 'Permanently increase defenses of your cards by 1.'),
+    ('Dodgy', 'Gain a 50% chance to avoid direct hit by your opponet.'),
+    ('Spacious', 'Gives you ability to have 1 more card on the table than usual.'),
+    ('Big handed', 'Gives you ability to have 1 more card in the hand than usual.'),
+    ('Beefy', 'Increase your life by 50%.'),
+    ('Tactical', 'Gives you ability to attack immidiately after playing a card.'),
+    ('Spiky', 'Hitting your cards causes them to deal 50% of recived damage back, assuming they live after impact.'),
+    ('Open-minded', 'You see your opponet cards'),
+    ('Greedy', 'Allows you to draw cards until your hand is full, not just 1 at a time')
+ON DUPLICATE KEY UPDATE
+    description = VALUES(description);

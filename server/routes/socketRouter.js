@@ -81,6 +81,9 @@ module.exports = function(server, sessionMiddleware) {
                 } else {
                     console.log(`Guest ${session.userId} disconnected from lobby. Notifying host.`);
                     roomData.guestId = null;
+                    if (roomData.status === 'SELECTING_PASSIVE') {
+                        roomData.status = 'LOBBY';
+                    }
                     io.to(playerData.roomCode).emit('guest_left');
 
                     playerData.disconnectTimer = setTimeout(() => {

@@ -1,4 +1,5 @@
-const socket = io();
+import { socket } from './api.js';
+
 const options = document.getElementById("options");
 const join = document.getElementById("join");
 const host = document.getElementById("host");
@@ -120,7 +121,7 @@ join.addEventListener('submit', event => {
 });
 
 startGameBtn.addEventListener('click', _ => {
-    socket.emit('start_match');
+    socket.emit('get_passive_abilities');
 });
 
 socket.on('match_started', _ => {
@@ -143,6 +144,11 @@ socket.on('guest_left', () => {
     const waitingText = document.getElementById('host-waiting-text');
     waitingText.hidden = false;
     waitingText.removeAttribute('hidden');
+
+    const passiveScreen = document.getElementById('passive-screen');
+    if (passiveScreen) passiveScreen.hidden = true;
+    const mainContainer = document.getElementById('main-container');
+    if (mainContainer) mainContainer.hidden = false;
 });
 
 socket.on('join_error', error => {
@@ -157,6 +163,11 @@ socket.on('room_error', error => {
     if (!isHost) {
         alert(error);
     }
+
+    const passiveScreen = document.getElementById('passive-screen');
+    if (passiveScreen) passiveScreen.hidden = true;
+    const mainContainer = document.getElementById('main-container');
+    if (mainContainer) mainContainer.hidden = false;
 
     showMainMenu();
 });
