@@ -17,6 +17,10 @@ document.getElementById("avatar").addEventListener('click', _ => {
     showCustomization();
 });
 
+document.getElementById("settings-btn").addEventListener('click', _ => {
+    showCustomization();
+});
+
 crumbMenu.addEventListener('click', () => {
     if (crumbMenu.classList.contains('breadcrumb-link')) {
         socket.emit('leave_room');

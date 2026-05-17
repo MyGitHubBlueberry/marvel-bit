@@ -20,7 +20,7 @@ async function _initBgMusic() {
 
     if (_bgBuffer) return;
 
-    const res = await fetch('/public/static/sounds/background_1.mp3');
+    const res = await fetch('/public/static/sounds/background_1.mp3', { cache: 'force-cache' });
     const original = await _audioCtx.decodeAudioData(await res.arrayBuffer());
 
     const fadeSamples = Math.floor(original.sampleRate * 3);
@@ -54,18 +54,24 @@ async function _startBgMusic() {
 
     const bufferDuration = _bgBuffer.duration;
     let offset = 0;
+    let isContinuation = false;
     const savedAt = sessionStorage.getItem('bgMusicStartedAt');
 
     if (savedAt) {
         const elapsed = (Date.now() - Number(savedAt)) / 1000;
         offset = elapsed % bufferDuration;
+        isContinuation = true;
     } else {
         sessionStorage.setItem('bgMusicStartedAt', Date.now());
     }
 
     _bgGain = _audioCtx.createGain();
-    _bgGain.gain.setValueAtTime(0, _audioCtx.currentTime);
-    _bgGain.gain.linearRampToValueAtTime(_BG_VOLUME, _audioCtx.currentTime + _BG_FADE);
+    if (isContinuation) {
+        _bgGain.gain.setValueAtTime(_BG_VOLUME, _audioCtx.currentTime);
+    } else {
+        _bgGain.gain.setValueAtTime(0, _audioCtx.currentTime);
+        _bgGain.gain.linearRampToValueAtTime(_BG_VOLUME, _audioCtx.currentTime + _BG_FADE);
+    }
     _bgGain.connect(_audioCtx.destination);
 
     _bgSource = _audioCtx.createBufferSource();
