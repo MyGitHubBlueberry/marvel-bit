@@ -82,3 +82,24 @@ VALUES
     ('Greedy', 'Allows you to draw cards until your hand is full, not just 1 at a time')
 ON DUPLICATE KEY UPDATE
     description = VALUES(description);
+
+INSERT INTO active_abilities (name, description, turn_cooldown, cost, has_target)
+VALUES
+    ('Healer', 'Heal one of your cards to full hp.', 1, 2, true),
+    ('Cleric', 'Heal all of your cards by 1 hp.', 0, 1, false),
+    ('Alchemist', "Heal yourself by 50% of your max hp. Can't exceed your max hp.", 3, 4, false),
+    ('Brute', 'All of your played cards can attack ignoring shields for this turn.', 2, 5, false),
+    ('Barbarian', 'All of your played cards have increase in attack by 50%.', 2, 5, false),
+    ('Banshee', "Break the spirit of one of the opponent's cards and leave it with only 1 attack power.", 2, 3, true),
+    ('Berserker', "Selected card can attack 2 times this turn.", 1, 3, true),
+    ('Merchant', "Get a 50% discount for all of your cards in hand.", 3, 3, false),
+    ('Assassin', "Gain ability to attack your opponent directly with this card for one turn.", 3, 5, true),
+    ('Illusionist', 'Swap the current Attack and HP of any target card.', 1, 2, true),
+    ('Cryomancer', 'Freeze an enemy card in ice. It cannot attack or use abilities next turn.', 2, 3, true),
+    ('Cultist', 'Destroy one of your own active cards to deal its remaining HP as direct damage to the opponent.', 3, 4, true),
+    ('Windmage', 'Return an enemy card from the board back into their hand.', 3, 4, true)
+ON DUPLICATE KEY UPDATE
+    description = VALUES(description),
+    turn_cooldown = VALUES(turn_cooldown),
+    cost = VALUES(cost),
+    has_target = VALUES(has_target);
