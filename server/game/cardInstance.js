@@ -46,7 +46,7 @@ module.exports = class CardInstance {
         let dealt = target.takeDamage(this.atk);
         let recieved = 0;
         if (target.isSpiky && !target.isDead) {
-            recieved = this.takeDamage(Math.trunc(dmg * 0.5));
+            recieved = this.takeDamage(Math.trunc(dealt * 0.5));
         }
 
         this.hasAttackedThisTurn = true;

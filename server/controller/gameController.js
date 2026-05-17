@@ -22,17 +22,14 @@ module.exports = function(io, socket, session) {
             const hostData = activePlayers.get(roomData.hostId);
             const guestData = activePlayers.get(roomData.guestId);
 
-            const hostAbilities = await PassiveAbility.getThreeRandomOnes();
-            const guestAbilities = await PassiveAbility.getThreeRandomOnes();
+            const hostPassives = await PassiveAbility.getThreeRandomOnes();
+            const guestPassives = await PassiveAbility.getThreeRandomOnes();
 
-            hostData.abilityNames = hostAbilities.map(ability => ability.name);
-            guestData.abilityNames = guestAbilities.map(ability => ability.name);
+            hostData.passiveAbilityNames = hostPassives.map(ability => ability.name);
+            guestData.passiveAbilityNames = guestPassives.map(ability => ability.name);
 
-            hostData.abilityReady = false;
-            guestData.abilityReady = false;
-
-            io.to(`user:${roomData.hostId}`).emit('passive_abilities', hostAbilities);
-            io.to(`user:${roomData.guestId}`).emit('passive_abilities', guestAbilities);
+            io.to(`user:${roomData.hostId}`).emit('passive_abilities', hostPassives);
+            io.to(`user:${roomData.guestId}`).emit('passive_abilities', guestPassives);
         } catch (err) {
             console.error(err.message);
             return socket.emit('error_msg', 'Server error. Failed to get passive abilities.');
@@ -45,12 +42,11 @@ module.exports = function(io, socket, session) {
         const roomData = activeRooms.get(playerData.roomCode);
         if (!roomData || roomData.status !== 'SELECTING_PASSIVE') return;
 
-        if (!playerData.abilityNames.includes(ability.name)) {
+        if (!playerData.passiveAbilityNames.includes(ability.name)) {
             return socket.emit('error_msg', 'Invalid passive ability.');
         }
 
-        playerData.ability = ability;
-        playerData.abilityReady = true;
+        playerData.passive = ability;
         socket.emit('passive_ability_set');
 
         const hostData = activePlayers.get(roomData.hostId);
@@ -60,7 +56,7 @@ module.exports = function(io, socket, session) {
             return;
         }
 
-        if (hostData.abilityReady && guestData.abilityReady) {
+        if (hostData.passive && guestData.passive) {
             try {
                 roomData.match = await initializeMatch(roomData.hostId, roomData.guestId,
                     eventData => broadcastGameState(io, playerData.roomCode, eventData));
@@ -124,8 +120,8 @@ async function initializeMatch(user1Id, user2Id, callback) {
 
     const sharedDeck = dbCards.map(dbCard => new CardInstance(dbCard));
     sharedDeck.sort(() => Math.random() - 0.5);
-    const ab1 = activePlayers.get(user1Id).ability;
-    const ab2 = activePlayers.get(user2Id).ability;
+    const ab1 = activePlayers.get(user1Id).passive;
+    const ab2 = activePlayers.get(user2Id).passive;
 
     const match = new Match(user1, ab1, user2, ab2, sharedDeck, callback);
 
