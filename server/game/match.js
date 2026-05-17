@@ -91,14 +91,16 @@ module.exports = class Match {
                 throw new Error("You must attack enemy cards first!");
             }
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
-            yourCard.attack(opponent);
+            const [dealt, recieved] = yourCard.attack(opponent);
             eventData = {
                 action: 'OPPONENT_ATTACKED',
                 animationData: {
                     attackerCardId: payload.attackerCardId,
                     attackerId: userId,
                     targetId: opponent.userId,
-                    isTargetDead: opponent.hp === 0
+                    isTargetDead: opponent.hp === 0,
+                    dealtDmg: dealt,
+                    recievedDmg: recieved,
                 }
             };
         } else if (actionType === 'END_TURN') {

@@ -35,7 +35,6 @@ module.exports = class CardInstance {
         return actualDamage;
     }
 
-    //todo return actual damage for animations
     attack(target) {
         if (this.hasAttackedThisTurn) {
             throw new Error(`${this.name} has already attacked this turn.`);
@@ -44,12 +43,14 @@ module.exports = class CardInstance {
             throw new Error(`Dead cards cannot attack.`);
         }
 
-        const dmg = target.takeDamage(this.atk);
+        let dealt = target.takeDamage(this.atk);
+        let recieved = 0;
         if (target.isSpiky && !target.isDead) {
-            this.takeDamage(Math.trunc(dmg * 0.5));
+            recieved = this.takeDamage(Math.trunc(dmg * 0.5));
         }
 
         this.hasAttackedThisTurn = true;
+        return [dealt, recieved];
     }
 
     resetTurn() {
