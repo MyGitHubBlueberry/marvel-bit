@@ -79,7 +79,7 @@ module.exports = class Match {
         else if (actionType === 'ATTACK_CARD') {
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
             const targetCard = opponent.getCardFromDesk(payload.targetCardId);
-            yourCard.attack(targetCard,
+            const [dealt, received] = yourCard.attack(targetCard,
                 player.usedAbilityThisTurn
                     ? player.active.name
                     : null);
@@ -88,19 +88,21 @@ module.exports = class Match {
                 animationData: {
                     attackerCardId: payload.attackerCardId,
                     targetCardId: payload.targetCardId,
-                    isTargetDead: targetCard.isDead
+                    isTargetDead: targetCard.isDead,
+                    dealtDmg: dealt,
+                    receivedDmg: received
                 }
             };
             opponent.desk = opponent.desk.filter(card => !card.isDead);
         } else if (actionType === 'ATTACK_OPPONENT') {
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
-            const canAttackDirectly = player.usedAbilityThisTurn 
+            const canAttackDirectly = player.usedAbilityThisTurn
                 && player.active.name === 'Assassin'
                 && yourCard.canAttackOpponentDirectly
             if (opponent.desk.length > 0 && !canAttackDirectly) {
                 throw new Error("You must attack enemy cards first!");
             }
-            const [dealt, recieved] = yourCard.attack(opponent);
+            const [dealt, received] = yourCard.attack(opponent);
             eventData = {
                 action: 'OPPONENT_ATTACKED',
                 animationData: {
@@ -109,7 +111,7 @@ module.exports = class Match {
                     targetId: opponent.userId,
                     isTargetDead: opponent.hp === 0,
                     dealtDmg: dealt,
-                    recievedDmg: recieved,
+                    receivedDmg: received,
                 }
             };
         } else if (actionType === 'ACTIVATE_ABILITY') {
@@ -177,8 +179,8 @@ module.exports = class Match {
         const isPlayer1 = this.player1.userId === requestingUserId;
         const me = isPlayer1 ? this.player1 : this.player2;
         const opponent = isPlayer1 ? this.player2 : this.player1;
-        const { id: _activeId, ...active} = me.active;
-        const { id: _passiveId, ...passive} = me.passive;
+        const { id: _activeId, ...active } = me.active;
+        const { id: _passiveId, ...passive } = me.passive;
 
         return {
             status: this.status,

@@ -1,0 +1,133 @@
+let _audioCtx = null;
+let _clickBuffer = null;
+let _bgBuffer = null;
+let _bgSource = null;
+let _bgGain = null;
+
+const _BG_VOLUME = 0.20;
+const _BG_FADE = 2;
+
+let _musicEnabled = localStorage.getItem('musicEnabled') !== 'false';
+
+async function _getAudioCtx() {
+    if (_audioCtx) return _audioCtx;
+    _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return _audioCtx;
+}
+
+async function _initBgMusic() {
+    await _getAudioCtx();
+
+    if (_bgBuffer) return;
+
+    const res = await fetch('/public/static/sounds/background_1.mp3');
+    const original = await _audioCtx.decodeAudioData(await res.arrayBuffer());
+
+    const fadeSamples = Math.floor(original.sampleRate * 3);
+
+    const channels = original.numberOfChannels;
+    const len = original.length;
+    const loopBuffer = _audioCtx.createBuffer(channels, len, original.sampleRate);
+
+    for (let c = 0; c < channels; c++) {
+        const src = original.getChannelData(c);
+        const dst = loopBuffer.getChannelData(c);
+        dst.set(src);
+        for (let i = 0; i < fadeSamples; i++) {
+            const t = i / fadeSamples;
+            dst[i] *= t;
+            dst[len - fadeSamples + i] *= (1 - t);
+        }
+    }
+
+    _bgBuffer = loopBuffer;
+}
+
+async function _startBgMusic() {
+    if (!_musicEnabled) return;
+
+    await _initBgMusic();
+
+    if (_bgSource) return;
+
+    if (_audioCtx.state === 'suspended') await _audioCtx.resume();
+
+    const bufferDuration = _bgBuffer.duration;
+    let offset = 0;
+    const savedAt = sessionStorage.getItem('bgMusicStartedAt');
+
+    if (savedAt) {
+        const elapsed = (Date.now() - Number(savedAt)) / 1000;
+        offset = elapsed % bufferDuration;
+    } else {
+        sessionStorage.setItem('bgMusicStartedAt', Date.now());
+    }
+
+    _bgGain = _audioCtx.createGain();
+    _bgGain.gain.setValueAtTime(0, _audioCtx.currentTime);
+    _bgGain.gain.linearRampToValueAtTime(_BG_VOLUME, _audioCtx.currentTime + _BG_FADE);
+    _bgGain.connect(_audioCtx.destination);
+
+    _bgSource = _audioCtx.createBufferSource();
+    _bgSource.buffer = _bgBuffer;
+    _bgSource.loop = true;
+    _bgSource.connect(_bgGain);
+    _bgSource.start(0, offset);
+}
+
+function _stopBgMusic() {
+    if (!_bgSource || !_bgGain) return;
+
+    const stopAt = _audioCtx.currentTime + _BG_FADE;
+    _bgGain.gain.setValueAtTime(_bgGain.gain.value, _audioCtx.currentTime);
+    _bgGain.gain.linearRampToValueAtTime(0, stopAt);
+    _bgSource.stop(stopAt);
+    _bgSource = null;
+    _bgGain = null;
+    sessionStorage.removeItem('bgMusicStartedAt');
+}
+
+async function _initClickSound() {
+    await _getAudioCtx();
+    if (_clickBuffer) return;
+    const res = await fetch('/public/static/sounds/buttonClick.wav');
+    _clickBuffer = await _audioCtx.decodeAudioData(await res.arrayBuffer());
+}
+
+function playClick() {
+    if (!_audioCtx) {
+        _initClickSound().then(() => playClick());
+        return;
+    }
+    if (!_clickBuffer) return;
+    const source = _audioCtx.createBufferSource();
+    source.buffer = _clickBuffer;
+    source.connect(_audioCtx.destination);
+    source.start(0);
+}
+
+function _onFirstInteraction() {
+    document.removeEventListener('click', _onFirstInteraction);
+    document.removeEventListener('keydown', _onFirstInteraction);
+
+    if (_audioCtx && _audioCtx.state === 'suspended') {
+        _audioCtx.resume().then(() => { if (!_bgSource) _startBgMusic(); });
+    } else if (!_bgSource) {
+        _startBgMusic();
+    }
+}
+
+function setMusicEnabled(value) {
+    _musicEnabled = value;
+    localStorage.setItem('musicEnabled', value);
+    if (value) {
+        _startBgMusic();
+    } else {
+        _stopBgMusic();
+    }
+}
+
+document.addEventListener('click', _onFirstInteraction);
+document.addEventListener('keydown', _onFirstInteraction);
+
+_startBgMusic().catch(() => {});

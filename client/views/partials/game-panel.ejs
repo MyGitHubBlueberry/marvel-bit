@@ -44,7 +44,7 @@
                         <div class="error-msg"><%= error %></div>
                     <% } %>
                     <div class="two-col-grid">
-                        <div class="user-panel__avatar big">
+                        <label for="avatar-upload" class="user-panel__avatar big avatar-clickable">
                             <% if (typeof userAvatarFilename !=='undefined' && userAvatarFilename) { %>
                                 <img src="/public/dynamic/avatars/<%= userAvatarFilename %>" alt="<%= userName %>'s avatar">
                             <% } else { %>
@@ -52,7 +52,7 @@
                                     <%= (userName && userName.length) ? userName[0].toUpperCase() : '?' %>
                                 </div>
                             <% } %>
-                        </div>
+                        </label>
                         <label for="avatar-upload" class="pixel-btn centered-text">
                             CHOOSE AVATAR
                         </label>
@@ -61,6 +61,13 @@
                     <button type="submit" class="pixel-btn">CONFIRM</button>
                 </div>
             </form>
+            <div class="music-toggle-row">
+                <label class="music-toggle-label" for="music-toggle">
+                    <input type="checkbox" id="music-toggle">
+                    <span class="music-toggle-track"></span>
+                    MUSIC
+                </label>
+            </div>
         </div>
     </div>
 </div>

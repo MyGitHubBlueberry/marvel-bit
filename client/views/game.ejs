@@ -14,29 +14,58 @@
 <body>
     <%- include('partials/server-offline-modal') %>
 
-    <div class="battle-page">
-        <div id="game-overlay" class="game-overlay" hidden>
-            <div class="game-overlay__inner">
-                <h2 id="overlay-title"></h2>
-                <p id="overlay-msg"></p>
-                <button class="pixel-btn" id="back-to-menu-btn">Back to Menu</button>
+        <div class="battle-page">
+            <div id="game-overlay" class="game-overlay" hidden>
+                <div class="game-overlay__inner">
+                    <h2 id="overlay-title"></h2>
+                    <p id="overlay-msg"></p>
+                    <button class="pixel-btn" id="back-to-menu-btn">Back to Menu</button>
+                </div>
             </div>
-        </div>
 
-        <div id="status-msg" class="status-msg" hidden></div>
+            <div id="status-msg" class="status-msg" hidden></div>
 
-        <div class="battle-main">
-            <div class="battle-arena">
-                <div class="battle-zone battle-zone--opponent" id="opp-zone">
-                    <div class="opp-hand" id="opp-hand"></div>
+            <div class="battle-main">
+                <div class="battle-arena">
+                    <div class="battle-zone battle-zone--opponent" id="opp-zone">
+                        <div class="opp-hand" id="opp-hand"></div>
 
-                    <div class="battle-desk battle-desk--opponent" id="opp-desk">
-                        <span class="desk-placeholder">opponent field</span>
+                        <div class="battle-desk battle-desk--opponent" id="opp-desk">
+                            <span class="desk-placeholder">opponent field</span>
+                        </div>
+                    </div>
+
+                    <div class="battle-midline"></div>
+
+                    <div class="battle-zone battle-zone--self">
+                        <div class="battle-desk battle-desk--self" id="self-desk">
+                            <span class="desk-placeholder">your field</span>
+                        </div>
+
+                        <div class="battle-hand" id="self-hand"></div>
                     </div>
                 </div>
 
-                <div class="battle-center">
-                    <div class="deck-area">
+                <div class="battle-sidebar">
+                    <div class="opp-top-bar">
+                        <div class="battle-player-bar">
+                            <div class="battle-avatar" id="opp-avatar">?</div>
+                            <div class="battle-player-info">
+                                <div class="battle-player-name" id="opp-name">?</div>
+                                <div class="battle-player-stats">
+                                    <span class="battle-stat battle-hp" id="opp-hp">❤ --</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-center">
+                        <div class="sidebar-center-group">
+                            <div class="battle-status battle-status--yours" id="turn-status">...</div>
+                            <p class="label-time">Time: <span class="timer" id="timer">--</span>s</p>
+                            <button class="pixel-btn end-turn-btn" id="end-turn-btn" disabled>End Turn</button>
+                        </div>
+
                         <div class="deck-container">
                             <div class="deck-pile">
                                 <div class="deck-card-back"></div>
@@ -45,54 +74,26 @@
                             </div>
                             <span class="deck-count" id="deck-count">-- cards left</span>
                         </div>
-                        
-                        <div class="battle-center-controls">
-                            <div class="battle-status battle-status--yours" id="turn-status">...</div>
-                            <button class="pixel-btn end-turn-btn" id="end-turn-btn" disabled>End Turn</button>
-                        </div>
-
-                        <p class="label-time">Time: <span class="timer" id="timer">--</span>s</p>
-                    </div>
-                    <div class="battle-midline"></div>
-                </div>
-
-                <div class="battle-zone battle-zone--self">
-                    <div class="battle-desk battle-desk--self" id="self-desk">
-                        <span class="desk-placeholder">your field</span>
                     </div>
 
-                    <div class="battle-hand" id="self-hand"></div>
-                </div>
-            </div>
-
-            <div class="battle-sidebar">
-                <div class="opp-top-bar">
-                    <div class="battle-player-bar">
-                        <div class="battle-avatar" id="opp-avatar">?</div>
-                        <div class="battle-player-info">
-                            <div class="battle-player-name" id="opp-name">?</div>
-                            <div class="battle-player-stats">
-                                <span class="battle-stat battle-hp" id="opp-hp">❤ --</span>
+                    <div class="self-bottom-bar">
+                        <div class="battle-player-bar">
+                            <div class="battle-avatar" id="self-avatar">
+                                <% if (userAvatarFilename) { %>
+                                    <img src="/public/dynamic/avatars/<%= userAvatarFilename %>" alt="<%= userName %>">
+                                    <% } else { %>
+                                        <%= userName[0].toUpperCase() %>
+                                            <% } %>
                             </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="self-bottom-bar">
-                    <div class="battle-player-bar">
-                        <div class="battle-avatar" id="self-avatar">
-                            <% if (userAvatarFilename) { %>
-                                <img src="/public/dynamic/avatars/<%= userAvatarFilename %>" alt="<%= userName %>">
-                            <% } else { %>
-                                <%= userName[0].toUpperCase() %>
-                            <% } %>
-                        </div>
-                        <div class="battle-player-info">
-                            <div class="battle-player-name"><%= userName %></div>
-                            <div class="battle-player-stats">
-                                <div class="stats">
-                                    <span class="battle-stat battle-hp" id="self-hp">❤ --</span>
-                                    <span class="battle-stat battle-coin" id="self-mana">🪙 --</span>
+                            <div class="battle-player-info">
+                                <div class="battle-player-name">
+                                    <%= userName %>
+                                </div>
+                                <div class="battle-player-stats">
+                                    <div class="stats">
+                                        <span class="battle-stat battle-hp" id="self-hp">❤ --</span>
+                                        <span class="battle-stat battle-coin" id="self-mana">🪙 --</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -100,10 +101,8 @@
                 </div>
             </div>
         </div>
-    </div>
 
-    <script type="module" src="/js/game.js"></script>
+        <script type="module" src="/js/game.js"></script>
 </body>
 
 </html>
-

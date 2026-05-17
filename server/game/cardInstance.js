@@ -50,15 +50,37 @@ module.exports = class CardInstance {
 
         let dealt = target.takeDamage(this.atk
             + Math.trunc((this.attackBonus ?? 0) * this.atk), this.ignoreShields);
-        let recieved = 0;
+        let received = 0;
         if (target.isSpiky && !target.isDead) {
-            recieved = this.takeDamage(Math.trunc(dealt * 0.5));
+            received = this.takeDamage(Math.trunc(dealt * 0.5));
         }
 
         if (this.hasAttackedThisTurn)
             this.hasAdditionalAttack = false;
         this.hasAttackedThisTurn = true;
-        return [dealt, recieved];
+        return [dealt, received];
+    }
+
+    #activateAbility(ability) {
+        switch (ability) {
+            case 'Brute':
+                this.ignoreShields = true;
+                break;
+            case 'Barbarian':
+                this.attackBonus = 0.5;
+                break;
+            case 'Berserker':
+                this.hasAdditionalAttack = false;
+                break;
+        }
+    }
+
+    #resetAbilityFlags() {
+        this.isFrozen = false;
+        this.ignoreShields = false;
+        this.hasAdditionalAttack = false;
+        this.canAttackOpponentDirectly = false;
+        this.attackBonus = 0;
     }
 
     #activateAbility(ability) {

@@ -26,7 +26,11 @@ export function initDragAndDrop() {
         const cardEl = e.target.closest('.battle-card');
         if (!cardEl) return;
 
+        if (cardEl.classList.contains('battle-card--exhausted')) return;
+
         if (cardEl.closest('#self-hand')) {
+            const cost = Number(cardEl.dataset.cost);
+            if (!isNaN(cost) && cost > gameState.current.me.mana) return;
             dragType = 'hand';
         } else if (cardEl.closest('#self-desk')) {
             dragType = 'attack';
@@ -66,11 +70,31 @@ export function initDragAndDrop() {
             gameState.draggedCardEl.style.top = (e.clientY - dragOrigin.offsetY) + 'px';
         } else if (dragType === 'attack') {
             updateArrow(e.clientX, e.clientY);
+
+            document.querySelectorAll('.battle-card--target, .opp-zone--targetable').forEach(el => {
+                el.classList.remove('battle-card--target', 'opp-zone--targetable');
+            });
+
+            const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
+            if (elemBelow) {
+                const oppCard = elemBelow.closest('#opp-desk .battle-card');
+                const oppZoneArea = elemBelow.closest('#opp-zone');
+
+                if (oppCard) {
+                    oppCard.classList.add('battle-card--target');
+                } else if (oppZoneArea && gameState.current.opponent.desk.length === 0) {
+                    oppZoneArea.classList.add('opp-zone--targetable');
+                }
+            }
         }
     });
 
     document.addEventListener('pointerup', (e) => {
         if (!gameState.draggedCardEl) return;
+
+        document.querySelectorAll('.battle-card--target, .opp-zone--targetable').forEach(el => {
+            el.classList.remove('battle-card--target', 'opp-zone--targetable');
+        });
 
         if (dragType === 'hand') {
             gameState.draggedCardEl.style.display = 'none';
@@ -79,6 +103,11 @@ export function initDragAndDrop() {
 
             if (elemBelow && elemBelow.closest('#self-desk')) {
                 socket.emit('play_card', { cardId: Number(gameState.draggedCardEl.dataset.cardId) });
+                gameState.draggedCardEl.style.position = '';
+                gameState.draggedCardEl.style.left = '';
+                gameState.draggedCardEl.style.top = '';
+                gameState.draggedCardEl.style.zIndex = '';
+                gameState.draggedCardEl.style.margin = '';
             } else {
                 gameState.draggedCardEl.style.position = '';
                 gameState.draggedCardEl.style.left = '';
