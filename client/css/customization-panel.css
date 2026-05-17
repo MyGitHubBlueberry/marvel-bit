@@ -16,3 +16,56 @@ div.two-col-grid {
     display: flex;
     place-items: center;
 }
+
+.music-toggle-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+}
+
+.music-toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1rem;
+    user-select: none;
+    color: var(--color-dark, #2d1b5e);
+}
+
+.music-toggle-label input[type="checkbox"] {
+    display: none;
+}
+
+.music-toggle-track {
+    display: inline-block;
+    width: 48px;
+    height: 24px;
+    background: #555;
+    border: 3px solid #2d1b5e;
+    position: relative;
+    box-shadow: 3px 3px 0 #2d1b5e;
+    flex-shrink: 0;
+}
+
+.music-toggle-track::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    background: #aaa;
+    border: 2px solid #2d1b5e;
+    transition: left 0.15s, background 0.15s;
+}
+
+.music-toggle-label input[type="checkbox"]:checked + .music-toggle-track {
+    background: #4a2d8f;
+}
+
+.music-toggle-label input[type="checkbox"]:checked + .music-toggle-track::after {
+    left: 24px;
+    background: #d4aaff;
+}

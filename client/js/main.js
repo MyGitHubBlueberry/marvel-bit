@@ -250,6 +250,9 @@ function showCustomization() {
 
     customization.hidden = false;
 
+    const toggle = document.getElementById('music-toggle');
+    if (toggle) toggle.checked = localStorage.getItem('musicEnabled') !== 'false';
+
     setBreadcrumb('CUSTOMIZATION');
 }
 
@@ -298,6 +301,18 @@ document.getElementById("code").addEventListener('click', _ => {
         }).catch(err => {
             alert('Failed to copy: ', err);
     });
+});
+
+document.getElementById('music-toggle').addEventListener('change', function () {
+    setMusicEnabled(this.checked);
+});
+
+document.getElementById('avatar-upload').addEventListener('change', function () {
+    const file = this.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const wrap = document.querySelector('#customization .user-panel__avatar.big');
+    if (wrap) wrap.innerHTML = `<img src="${url}" alt="preview">`;
 });
 
 document.addEventListener('DOMContentLoaded', () => {
