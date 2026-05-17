@@ -1,4 +1,5 @@
 const { Model, ValidationError } = require('../model');
+const pool = require('../database/db');
 
 class ActiveAbility extends Model {
     static table = 'active_abilities';
@@ -39,4 +40,13 @@ class ActiveAbility extends Model {
 
         this.has_target = this.has_target || false;
     }
+
+    static async getRandom() {
+        const [rows] = await pool.query(
+            `SELECT * FROM ${this.table} ORDER BY RAND() LIMIT 1`
+        );
+        return new ActiveAbility(rows[0]);
+    }
 }
+
+module.exports = ActiveAbility;

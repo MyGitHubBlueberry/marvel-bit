@@ -2,11 +2,12 @@ const assert = require('node:assert');
 
 module.exports = class Player {
 
-    constructor(user, passive) {
+    constructor(user, passive, active) {
         this.userId = user.id;
         this.name = user.login;
         this.avatarFilename = user.avatar_path;
         this.passive = passive;
+        this.active = active;
         this.hp = 20;
         this.income = 1;
         this.mana = 3;
