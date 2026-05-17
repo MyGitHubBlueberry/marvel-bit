@@ -106,6 +106,9 @@ module.exports = class Match {
                     recievedDmg: recieved,
                 }
             };
+        } else if (actionType === 'ACTIVATE_ABILITY') {
+            this.getActivePlayer()
+                .useAbility(this.getOpponent(), payload?.targetId);
         } else if (actionType === 'END_TURN') {
             this.endTurn();
             eventData = {
@@ -123,6 +126,7 @@ module.exports = class Match {
     }
 
     endTurn() {
+        this.getActivePlayer().tunrsSinceAbilityActivated++;
         this.activePlayerId = this.activePlayerId === this.player1.userId
             ? this.player2.userId
             : this.player1.userId;

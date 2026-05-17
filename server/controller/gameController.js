@@ -83,6 +83,7 @@ module.exports = function(io, socket, session) {
     socket.on('attack_card', data => handlePlayerAction('ATTACK_CARD', data));
     socket.on('attack_opponent', data => handlePlayerAction('ATTACK_OPPONENT', data));
     socket.on('end_turn', () => handlePlayerAction('END_TURN'));
+    socket.on('activate_ability', data => handlePlayerAction('ACTIVATE_ABILITY', data));
 
     socket.on('leave_game', () => {
         const playerData = activePlayers.get(session.userId);

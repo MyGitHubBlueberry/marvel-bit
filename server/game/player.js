@@ -8,14 +8,17 @@ module.exports = class Player {
         this.avatarFilename = user.avatar_path;
         this.passive = passive;
         this.active = active;
-        this.hp = 20;
-        this.income = 1;
-        this.mana = 3;
+        this.max_hp = 20;
         this.max_hand = 5;
         this.max_desk = 5;
         this.max_mana = 10;
+        this.hp = this.max_hp;
+        this.income = 1;
+        this.mana = 3;
         this.hand = [];
         this.desk = [];
+        this.tunrsSinceAbilityActivated = 0;
+
         this.#handleStatAffectingPassive();
     }
 
@@ -79,13 +82,13 @@ module.exports = class Player {
                 break;
             case 'Beefy':
                 'Increase your life by 50%.';
-                this.hp *= 1.5;
+                this.max_hp *= 1.5;
+                this.hp = this.max_hp;
                 break;
         }
 
     }
 
-    //by ref?
     #handleCardAffectingPassive(card) {
         switch (this.passive.name) {
             case 'Tactical':
@@ -97,6 +100,67 @@ module.exports = class Player {
                 break;
             case 'Spiky':
                 card.isSpiky = true;
+                break;
+        }
+    }
+
+    useAbility(opponent, targetId) {
+        if (this.mana < this.active.cost) {
+            throw new Error("Can't play ability: not enough mana.")
+        }
+        if (this.tunrsSinceAbilityActivated < this.active.turn_cooldown) {
+            throw new Error("Can't play ability: cooldown haven't finished yet.")
+        }
+
+        this.mana -= this.active.cost;
+        this.tunrsSinceAbilityActivated--;
+        
+        switch (this.active.name) {
+            case 'Healer':
+                const card = this.desk.find(card => card.id === targetId);
+                if (!card) {
+                    console.error("Couldn't find played this card by id");
+                    throw new Error('Invalid data');
+                }
+                card.hp = card.baseHp;
+                break;
+            case 'Cleric':
+                this.desk.forEach(card => 
+                    card.hp = Math.min(card.baseHp, card.hp + 1));
+                break;
+            case 'Alchemist':
+                this.hp = Math.min(player.max_hp, Math.trunc(player.hp * 1.5));
+                break;
+            case 'Brute':
+                // 'All of your played cards can attack ignoring shields for this.active.turn.', 2, 5, false
+                // todo
+                break;
+            case 'Barbarian':
+                // 'All of your played cards have increase in attack by 50%.', 2, 5, false
+                break;
+            case 'Banshee':
+                // 's cards and leave it with only 1 attack power.", 2, 3, true
+                break;
+            case 'Berserker':
+                // "Selected card can attack 2 times this.active.turn.", 1, 3, true,
+                break;
+            case 'Merchant':
+                // "Get a 50% discount for all of your cards in hand.", 3, 3, false),
+                break;
+            case 'Assassin':
+                // "Gain ability to attack your opponent directly with this.active.card for one turn.", 3, 5, true),
+                break;
+            case 'Illusionist':
+                // 'Swap the current Attack and HP of any target card.', 1, 2, true
+                break;
+            case 'Cryomancer':
+                // 'Freeze an enemy card in ice. It cannot attack or use abilities next turn.', 2, 3, true
+                break;
+            case 'Cultist':
+                // 'Destroy one of your own active cards to deal its remaining HP as direct damage to the opponent.', 3, 4, true
+                break;
+            case 'Windmage':
+                // 'Return an enemy card from the board back into their hand.', 3, 4, true
                 break;
         }
     }

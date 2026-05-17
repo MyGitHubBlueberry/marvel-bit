@@ -1,5 +1,6 @@
 const { Model, ValidationError } = require('../model');
 const pool = require('../database/db');
+const assert = require('node:assert');
 
 class ActiveAbility extends Model {
     static table = 'active_abilities';
