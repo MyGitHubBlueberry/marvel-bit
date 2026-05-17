@@ -62,6 +62,24 @@ body {
     background: rgba(255, 255, 255, 0.05);
 }
 
+.battle-zone {
+    position: relative;
+    transition: filter 0.4s ease;
+}
+
+.battle-zone--waiting {
+    filter: brightness(0.45) saturate(0.5);
+}
+
+.battle-zone--waiting::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    z-index: 10;
+}
+
 .battle-center {
     flex-shrink: 0;
     display: flex;

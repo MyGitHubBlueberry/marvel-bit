@@ -45,6 +45,11 @@ export function renderState(state) {
     elements.turnStatus.className = `battle-status ${state.myTurn ? 'battle-status--yours' : 'battle-status--theirs'}`;
     elements.endTurnBtn.disabled = !state.myTurn;
 
+    const oppZone = document.querySelector('.battle-zone--opponent');
+    const selfZone = document.querySelector('.battle-zone--self');
+    if (oppZone) oppZone.classList.toggle('battle-zone--waiting', state.myTurn);
+    if (selfZone) selfZone.classList.toggle('battle-zone--waiting', !state.myTurn);
+
     if (state.status === 'FINISHED') {
         clearInterval(gameState.timerInterval);
         const won = state.winnerId === state.me.userId;
