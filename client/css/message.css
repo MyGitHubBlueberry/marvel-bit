@@ -23,6 +23,12 @@ div.message-container {
         -6px 0 0 -3px #a689ba,
         6px 0 0 -3px #a689ba;
     border: 3px solid black;
+    opacity: 1;
+    animation: spawnIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+div.message-container.fade-away {
+    animation: fadeOut 0.5s ease forwards;
 }
 
 div.header-flex {
@@ -50,8 +56,9 @@ div.bar {
 
 div.bar .front {
     background-color: #a689ba;
-    width: 50%;
+    width: 0%;
     height: 100%;
+    transition: width linear;
 }
 
 button.close-btn {
@@ -63,4 +70,26 @@ button.close-btn {
 
 button.close-btn:active {
     background-color: #DCD3E5;
+}
+
+@keyframes spawnIn {
+    from {
+        opacity: 0;
+        transform: translateX(100px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateX(50px);
+    }
 }

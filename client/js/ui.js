@@ -392,7 +392,7 @@ export function buildCard(card, type) {
     return el;
 }
 
-export async function spawnMessage(header, body) {
+export async function spawnMessage(header, body, timeoutDuration) {
     const response = await fetch('/api/get-message-html', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -403,14 +403,39 @@ export async function spawnMessage(header, body) {
 
     const wrapper = document.getElementById('message-wrapper');
     wrapper.insertAdjacentHTML('beforeend', html);
+    const message = wrapper.lastElementChild;
+
+    const progressBarFront = message.querySelector('.front');
+    const progressBar = message.querySelector('.bar');
+    if (timeoutDuration == null) {
+        progressBar.hidden = true;
+        return;
+    }
+
+    progressBarFront.style.transitionDuration = `${timeoutDuration}ms`;
+    progressBarFront.offsetHeight;
+    progressBarFront.style.width = '100%';
+
+    setTimeout(_ => {
+        dismissMessage(message);
+    }, timeoutDuration);
 }
 
 document.getElementById('message-wrapper').addEventListener('click', (event) => {
     if (event.target.classList.contains('close-btn')) {
-        const messageToClose = event.target.closest('.message-container');
-        if (messageToClose) {
-            messageToClose.remove();
+        const message = event.target.closest('.message-container');
+        if (message) {
+            dismissMessage(message);
         }
     }
 });
 
+function dismissMessage(messageEl) {
+    if (!messageEl || messageEl.classList.contains('fade-away')) return;
+
+    messageEl.classList.add('fade-away');
+
+    setTimeout(() => {
+        messageEl.remove();
+    }, 500);
+}

@@ -301,7 +301,7 @@ function showOpponentOnHostScreen(guestInfo) {
 
 document.getElementById("code").addEventListener('click', _ => {
     navigator.clipboard.writeText(document.getElementById("code").textContent).then(async _ => {
-        await spawnMessage('Info', 'Text copied to clipboard');
+        await spawnMessage('Info', 'Text copied to clipboard', 3000);
     }).catch(async err => {
         await spawnMessage('Failed to copy', err);
     });
@@ -337,7 +337,7 @@ document.getElementById('avatar-form').addEventListener('submit', async (event) 
             await spawnMessage("Upload Failed", data.message);
         } else {
             console.log('err');
-            await spawnMessage("Success!", data.message);
+            await spawnMessage("Success!", data.message, 3000);
             
             document.getElementById("avatar-img").src = `/public/dynamic/avatars/${data.newAvatarPath}`;
         }
