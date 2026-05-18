@@ -91,7 +91,11 @@ export function renderState(state) {
 
     const oppZone = document.querySelector('.battle-zone--opponent');
     const selfZone = document.querySelector('.battle-zone--self');
-    if (oppZone) oppZone.classList.toggle('battle-zone--waiting', state.myTurn);
+
+    const isTargetingEnemy = gameState.isTargetingAbility && (ability.target_type === 'ENEMY_CARD' || ability.target_type === 'ANY_CARD');
+    const oppWaiting = state.myTurn && !isTargetingEnemy;
+
+    if (oppZone) oppZone.classList.toggle('battle-zone--waiting', oppWaiting);
     if (selfZone) selfZone.classList.toggle('battle-zone--waiting', !state.myTurn);
 
     if (state.status === 'FINISHED') {
@@ -129,14 +133,31 @@ export function handleGameEvent(event) {
         const source = animationData.userId === gameState.current.me.userId ? elements.selfAvatar : elements.oppAvatar;
         spawnDamageFloater(source, animationData.abilityName, '#a78bfa');
 
-        if (animationData.abilityName === 'Barbarian' && animationData.userId === gameState.current.me.userId) {
+        if (animationData.abilityName === 'Cleric') {
+            const zoneSelector = animationData.userId === gameState.current.me.userId ? '.battle-desk--self' : '.battle-desk--opponent';
+            document.querySelectorAll(`${zoneSelector} .battle-card`).forEach(card => {
+                playAnim(card, 'anim-heal');
+                spawnDamageFloater(card, '+1 HP', '#4ade80');
+            });
+        } else if (animationData.abilityName === 'Alchemist') {
+            playAnim(source, 'anim-heal');
+            spawnDamageFloater(source, '+HP', '#4ade80');
+        } else if (animationData.abilityName === 'Barbarian' && animationData.userId === gameState.current.me.userId) {
             renderDesk(elements.selfDesk, gameState.current.me.desk, true);
         }
 
         if (animationData.targetId) {
             const target = document.querySelector(`[data-card-id="${animationData.targetId}"]`);
             if (target) {
-                playAnim(target, 'anim-damage');
+                if (animationData.abilityName === 'Healer') {
+                    playAnim(target, 'anim-heal');
+                    spawnDamageFloater(target, 'Healed!', '#4ade80');
+                } else if (animationData.abilityName === 'Banshee') {
+                    playAnim(target, 'anim-damage');
+                    spawnDamageFloater(target, 'Broken!', '#a855f7');
+                } else {
+                    playAnim(target, 'anim-damage');
+                }
             }
         }
     }
@@ -279,10 +300,18 @@ function updateCardStats(el, card, isSelfDesk = false) {
             statEl.parentElement.classList.add('stat-pulse');
         }
     };
+
+    const displayAtk = card.atk + Math.trunc((card.attackBonus || 0) * card.atk);
     updateStat('.hp', card.hp);
-    updateStat('.atk', card.atk);
+    updateStat('.atk', displayAtk);
     updateStat('.def', card.def);
     updateStat('.cost', card.cost);
+
+    const atkEl = el.querySelector('.atk');
+    if (atkEl) atkEl.classList.toggle('stat-buffed', card.attackBonus > 0);
+
+    const costEl = el.querySelector('.cost');
+    if (costEl) costEl.classList.toggle('cost-discounted', card.cost < card.baseCost);
 
     if (isSelfDesk && (card.isFrozen || (card.hasAttackedThisTurn && !card.hasAdditionalAttack))) {
         el.classList.add('battle-card--exhausted');
@@ -290,11 +319,11 @@ function updateCardStats(el, card, isSelfDesk = false) {
         el.classList.remove('battle-card--exhausted');
     }
 
-    if (card.attackBonus > 0) {
-        el.classList.add('battle-card--barbarian');
-    } else {
-        el.classList.remove('battle-card--barbarian');
-    }
+    el.classList.toggle('battle-card--frozen', !!card.isFrozen);
+    el.classList.toggle('battle-card--barbarian', (card.attackBonus || 0) > 0);
+    el.classList.toggle('battle-card--assassin', !!card.canAttackOpponentDirectly);
+    el.classList.toggle('battle-card--brute', !!card.ignoreShields);
+    el.classList.toggle('battle-card--berserker', !!card.hasAdditionalAttack);
 }
 
 
@@ -352,8 +381,14 @@ function updateCard(card) {
     const costElement = document.getElementById(`card-${card.id}-cost`);
     if (costElement) {
         costElement.innerText = card.cost;
+        costElement.classList.toggle('cost-discounted', card.cost < card.baseCost);
     }
-    document.getElementById(`card-${card.id}-atk`).innerText = card.atk;
+    const displayAtk = card.atk + Math.trunc((card.attackBonus || 0) * card.atk);
+    const atkEl = document.getElementById(`card-${card.id}-atk`);
+    if (atkEl) {
+        atkEl.innerText = displayAtk;
+        atkEl.classList.toggle('stat-buffed', (card.attackBonus || 0) > 0);
+    }
     document.getElementById(`card-${card.id}-def`).innerText = card.def;
     document.getElementById(`card-${card.id}-hp`).innerText = card.hp;
 }
@@ -363,17 +398,24 @@ export function buildCard(card, type) {
     const el = document.createElement('article');
     el.className = `debug-card battle-card ${tier}`;
     if (type === 'hand') el.classList.add('battle-card--hand');
+
     if (type === 'desk' && (card.isFrozen || (card.hasAttackedThisTurn && !card.hasAdditionalAttack))) {
         el.classList.add('battle-card--exhausted');
     }
-    if (card.attackBonus > 0) {
-        el.classList.add('battle-card--barbarian');
-    }
+
+    el.classList.toggle('battle-card--frozen', !!card.isFrozen);
+    el.classList.toggle('battle-card--barbarian', (card.attackBonus || 0) > 0);
+    el.classList.toggle('battle-card--assassin', !!card.canAttackOpponentDirectly);
+    el.classList.toggle('battle-card--brute', !!card.ignoreShields);
+    el.classList.toggle('battle-card--berserker', !!card.hasAdditionalAttack);
+
     el.dataset.cardId = card.id;
     if (type === 'hand') el.dataset.cost = card.cost;
 
+    const displayAtk = card.atk + Math.trunc((card.attackBonus || 0) * card.atk);
+
     el.innerHTML = `
-        ${type === 'hand' || type === 'debug' ? `<div class="card-stat cost" id="card-${card.id}-cost">${card.cost}</div>` : ''}
+        ${type === 'hand' || type === 'debug' ? `<div class="card-stat cost ${card.cost < card.baseCost ? 'cost-discounted' : ''}" id="card-${card.id}-cost">${card.cost}</div>` : ''}
         <div class="card-stat def" id="card-${card.id}-def">${card.def}</div>
         <div class="debug-card-name-wrap">
             <span class="debug-card-name">${card.name}</span>
@@ -385,7 +427,7 @@ export function buildCard(card, type) {
         }
         </div>
         <div class="debug-card-stats">
-            <div class="card-stat atk" id="card-${card.id}-atk">${card.atk}</div>
+            <div class="card-stat atk ${card.attackBonus > 0 ? 'stat-buffed' : ''}" id="card-${card.id}-atk">${displayAtk}</div>
             <div class="card-stat hp" id="card-${card.id}-hp">${card.hp}</div>
         </div>
     `;
