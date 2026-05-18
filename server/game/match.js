@@ -4,9 +4,9 @@ const assert = require('node:assert');
 module.exports = class Match {
     static MAX_TIMER = 30000;
 
-    constructor(user1, ability1, user2, ability2, deck, onStateUpdate) {
-        this.player1 = new Player(user1, ability1);
-        this.player2 = new Player(user2, ability2);
+    constructor(player1, player2, deck, onStateUpdate) {
+        this.player1 = player1;
+        this.player2 = player2;
         this.deck = deck;
         this.activePlayerId = Date.now() % 2
             ? this.player1.userId : this.player2.userId;
@@ -21,13 +21,16 @@ module.exports = class Match {
         activePlayer.mana = Math.min(activePlayer.mana + activePlayer.income,
             activePlayer.max_mana);
         activePlayer.desk.forEach(card => card.resetTurn());
-        const drawnCardIds = [activePlayer.draw(this.deck)?.baseId];
-        if (activePlayer.passive.name === 'GREEDY') {
-            let id = null;
-            do {
-                id = activePlayer.draw(this.deck)?.baseId;
-                drawnCardIds.push(id);
-            } while (id !== null);
+
+        const firstCardId = activePlayer.draw(this.deck)?.baseId;
+        const drawnCardIds = firstCardId != null ? [firstCardId] : null;
+
+        if (activePlayer.passive.name === 'Greedy') {
+            let card;
+
+            while ((card = activePlayer.draw(this.deck))) {
+                drawnCardIds.push(card.baseId);
+            }
         }
 
         this.turnStartedAt = Date.now();
@@ -43,7 +46,7 @@ module.exports = class Match {
             });
         }, Match.MAX_TIMER);
 
-        if (drawnCardIds.length === 0)
+        if (!drawnCardIds)
             return;
 
         this.onStateUpdate({
@@ -77,7 +80,10 @@ module.exports = class Match {
         else if (actionType === 'ATTACK_CARD') {
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
             const targetCard = opponent.getCardFromDesk(payload.targetCardId);
-            const [dealt, received] = yourCard.attack(targetCard);
+            const [dealt, received] = yourCard.attack(targetCard,
+                player.usedAbilityThisTurn
+                    ? player.active.name
+                    : null);
             eventData = {
                 action: 'CARD_ATTACKED',
                 animationData: {
@@ -90,10 +96,18 @@ module.exports = class Match {
             };
             opponent.desk = opponent.desk.filter(card => !card.isDead);
         } else if (actionType === 'ATTACK_OPPONENT') {
-            if (opponent.desk.length > 0) {
+            const yourCard = player.getCardFromDesk(payload.attackerCardId);
+            console.log('YOUR CARD', yourCard);
+            const canAttackDirectly = player.usedAbilityThisTurn
+                && player.active.name === 'Assassin'
+                && yourCard.canAttackOpponentDirectly
+
+            console.log('CAN ATTACK DIRECTLY', canAttackDirectly);
+            if (opponent.desk.length > 0 && !canAttackDirectly) {
+                console.log('OPPONENT DESK', opponent.desk);
+                console.log('CAN ATTACK DIRECTLY', canAttackDirectly);
                 throw new Error("You must attack enemy cards first!");
             }
-            const yourCard = player.getCardFromDesk(payload.attackerCardId);
             const [dealt, received] = yourCard.attack(opponent);
             eventData = {
                 action: 'OPPONENT_ATTACKED',
@@ -104,6 +118,17 @@ module.exports = class Match {
                     isTargetDead: opponent.hp === 0,
                     dealtDmg: dealt,
                     receivedDmg: received,
+                }
+            };
+        } else if (actionType === 'ACTIVATE_ABILITY') {
+            const player = this.getActivePlayer();
+            player.useAbility(this.getOpponent(), payload?.targetId);
+            eventData = {
+                action: 'ABILITY_ACTIVATED',
+                animationData: {
+                    userId,
+                    abilityName: player.active.name,
+                    targetId: payload?.targetId
                 }
             };
         } else if (actionType === 'END_TURN') {
@@ -123,6 +148,9 @@ module.exports = class Match {
     }
 
     endTurn() {
+        const player = this.getActivePlayer();
+        player.tunrsSinceAbilityActivated++;
+        player.usedAbilityThisTurn = false;
         this.activePlayerId = this.activePlayerId === this.player1.userId
             ? this.player2.userId
             : this.player1.userId;
@@ -165,6 +193,8 @@ module.exports = class Match {
         const isPlayer1 = this.player1.userId === requestingUserId;
         const me = isPlayer1 ? this.player1 : this.player2;
         const opponent = isPlayer1 ? this.player2 : this.player1;
+        const { id: _activeId, ...active } = me.active;
+        const { id: _passiveId, ...passive } = me.passive;
 
         return {
             status: this.status,
@@ -180,7 +210,11 @@ module.exports = class Match {
                 mana: me.mana,
                 maxMana: me.max_mana,
                 hand: me.hand,
-                desk: me.desk
+                desk: me.desk,
+                isActiveAbilityUsed: me.usedAbilityThisTurn,
+                turnsTillActiveAbility: me.active.turn_cooldown - me.tunrsSinceAbilityActivated,
+                active: active,
+                passive: passive
             },
 
             opponent: {

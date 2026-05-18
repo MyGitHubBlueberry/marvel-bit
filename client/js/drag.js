@@ -21,6 +21,21 @@ export function initDragAndDrop() {
     const dragPath = dragSvg.querySelector('#drag-arrow-path');
 
     document.addEventListener('pointerdown', (e) => {
+        if (gameState.isTargetingAbility) {
+            const validTarget = e.target.closest('.battle-card--valid-target');
+            if (validTarget) {
+                socket.emit('activate_ability', { targetId: Number(validTarget.dataset.cardId) });
+                gameState.isTargetingAbility = false;
+                import('./ui.js').then(ui => ui.renderState(gameState.current));
+                return;
+            }
+            if (!e.target.closest('#ability-btn')) {
+                gameState.isTargetingAbility = false;
+                import('./ui.js').then(ui => ui.renderState(gameState.current));
+            }
+            return;
+        }
+
         if (!gameState.current || !gameState.current.myTurn) return;
 
         const cardEl = e.target.closest('.battle-card');
@@ -59,6 +74,8 @@ export function initDragAndDrop() {
             dragSvg.style.display = 'block';
             updateArrow(e.clientX, e.clientY);
             cardEl.classList.add('battle-card--active');
+
+            if (elements.oppZone) elements.oppZone.classList.remove('battle-zone--waiting');
         }
     });
 
@@ -118,6 +135,10 @@ export function initDragAndDrop() {
         } else if (dragType === 'attack') {
             dragSvg.style.display = 'none';
             gameState.draggedCardEl.classList.remove('battle-card--active');
+
+            if (elements.oppZone && gameState.current.myTurn) {
+                elements.oppZone.classList.add('battle-zone--waiting');
+            }
 
             const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
             if (elemBelow) {

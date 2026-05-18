@@ -22,7 +22,11 @@ export const elements = {
     overlayMsg: document.getElementById('overlay-msg'),
     statusMsg: document.getElementById('status-msg'),
     backBtn: document.getElementById('back-to-menu-btn'),
-    oppName: document.getElementById('opp-name')
+    oppName: document.getElementById('opp-name'),
+    abilityName: document.getElementById('ability-name'),
+    abilityCost: document.getElementById('ability-cost'),
+    abilityBtn: document.getElementById('ability-btn'),
+    abilityCooldown: document.getElementById('ability-cooldown')
 };
 
 export function renderState(state) {
@@ -49,6 +53,41 @@ export function renderState(state) {
     elements.turnStatus.textContent = state.myTurn ? 'YOUR TURN' : "OPP. TURN";
     elements.turnStatus.className = `battle-status ${state.myTurn ? 'battle-status--yours' : 'battle-status--theirs'}`;
     elements.endTurnBtn.disabled = !state.myTurn;
+
+    const ability = state.me.active;
+    elements.abilityName.textContent = ability.name;
+    elements.abilityCost.textContent = `🪙 ${ability.cost}`;
+
+    const cd = state.me.turnsTillActiveAbility;
+    const canUse = state.myTurn && !state.me.isActiveAbilityUsed && cd <= 0 && state.me.mana >= ability.cost;
+
+    elements.abilityBtn.disabled = !canUse && !gameState.isTargetingAbility;
+    elements.abilityBtn.classList.toggle('ability-btn--ready', canUse && !gameState.isTargetingAbility);
+    elements.abilityBtn.classList.toggle('ability-btn--targeting', gameState.isTargetingAbility);
+    elements.abilityBtn.textContent = gameState.isTargetingAbility ? 'Cancel' : 'Activate';
+
+    if (cd > 0) {
+        elements.abilityCooldown.textContent = `Cooldown: ${cd} turns`;
+    } else if (state.me.isActiveAbilityUsed) {
+        elements.abilityCooldown.textContent = 'Used this turn';
+    } else {
+        elements.abilityCooldown.textContent = 'Ready';
+    }
+
+    if (gameState.isTargetingAbility) {
+        const type = ability.target_type;
+        const allCards = document.querySelectorAll('.battle-desk .battle-card');
+        allCards.forEach(card => {
+            const isOpponent = card.closest('.battle-desk--opponent');
+            let valid = false;
+            if (type === 'ENEMY_CARD' && isOpponent) valid = true;
+            if (type === 'YOUR_CARD' && !isOpponent) valid = true;
+            if (type === 'ANY_CARD') valid = true;
+            card.classList.toggle('battle-card--valid-target', valid);
+        });
+    } else {
+        document.querySelectorAll('.battle-card--valid-target').forEach(el => el.classList.remove('battle-card--valid-target'));
+    }
 
     const oppZone = document.querySelector('.battle-zone--opponent');
     const selfZone = document.querySelector('.battle-zone--self');
@@ -86,13 +125,28 @@ export function handleGameEvent(event) {
             playAnim(target, 'anim-damage');
             if (animationData.dealtDmg > 0) spawnDamageFloater(target, `-${animationData.dealtDmg}`);
         }
+    } else if (action === 'ABILITY_ACTIVATED') {
+        const source = animationData.userId === gameState.current.me.userId ? elements.selfAvatar : elements.oppAvatar;
+        spawnDamageFloater(source, animationData.abilityName, '#a78bfa');
+
+        if (animationData.abilityName === 'Barbarian' && animationData.userId === gameState.current.me.userId) {
+            renderDesk(elements.selfDesk, gameState.current.me.desk, true);
+        }
+
+        if (animationData.targetId) {
+            const target = document.querySelector(`[data-card-id="${animationData.targetId}"]`);
+            if (target) {
+                playAnim(target, 'anim-damage');
+            }
+        }
     }
 }
 
-export function spawnDamageFloater(el, text) {
+export function spawnDamageFloater(el, text, color = null) {
     const rect = el.getBoundingClientRect();
     const floater = document.createElement('div');
     floater.className = 'damage-floater';
+    if (color) floater.style.color = color;
     floater.textContent = text;
     floater.style.left = (rect.left + rect.width / 2 - 20) + 'px';
     floater.style.top = (rect.top + rect.height / 2) + 'px';
@@ -235,6 +289,12 @@ function updateCardStats(el, card, isSelfDesk = false) {
     } else {
         el.classList.remove('battle-card--exhausted');
     }
+
+    if (card.attackBonus > 0) {
+        el.classList.add('battle-card--barbarian');
+    } else {
+        el.classList.remove('battle-card--barbarian');
+    }
 }
 
 
@@ -292,6 +352,9 @@ export function buildCard(card, type) {
     if (type === 'hand') el.classList.add('battle-card--hand');
     if (type === 'desk' && card.hasAttackedThisTurn) {
         el.classList.add('battle-card--exhausted');
+    }
+    if (card.attackBonus > 0) {
+        el.classList.add('battle-card--barbarian');
     }
     el.dataset.cardId = card.id;
     if (type === 'hand') el.dataset.cost = card.cost;

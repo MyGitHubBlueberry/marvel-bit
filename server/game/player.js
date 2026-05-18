@@ -2,19 +2,24 @@ const assert = require('node:assert');
 
 module.exports = class Player {
 
-    constructor(user, passive) {
+    constructor(user, passive, active) {
         this.userId = user.id;
         this.name = user.login;
         this.avatarFilename = user.avatar_path;
         this.passive = passive;
-        this.hp = 20;
-        this.income = 1;
-        this.mana = 3;
+        this.active = active;
+        this.max_hp = 20;
         this.max_hand = 5;
         this.max_desk = 5;
         this.max_mana = 10;
+        this.hp = this.max_hp;
+        this.income = 1;
+        this.mana = 3;
         this.hand = [];
         this.desk = [];
+        this.tunrsSinceAbilityActivated = 0;
+        this.usedAbilityThisTurn = false;
+
         this.#handleStatAffectingPassive();
     }
 
@@ -51,7 +56,7 @@ module.exports = class Player {
         return card;
     }
 
-    takeDamage(damage) {
+    takeDamage(damage, _ignoreShields) {
         let random = Math.random();
         if (this.dodgeChance && random > this.dodgeChance)
             return 0; //dodged //todo, let client know it was a dodge
@@ -78,13 +83,13 @@ module.exports = class Player {
                 break;
             case 'Beefy':
                 'Increase your life by 50%.';
-                this.hp *= 1.5;
+                this.max_hp *= 1.5;
+                this.hp = this.max_hp;
                 break;
         }
 
     }
 
-    //by ref?
     #handleCardAffectingPassive(card) {
         switch (this.passive.name) {
             case 'Tactical':
@@ -97,6 +102,107 @@ module.exports = class Player {
             case 'Spiky':
                 card.isSpiky = true;
                 break;
+        }
+    }
+
+    useAbility(opponent, targetId) {
+        if (this.mana < this.active.cost) {
+            throw new Error("Can't play ability: not enough mana.")
+        }
+        if (this.tunrsSinceAbilityActivated < this.active.turn_cooldown) {
+            throw new Error("Can't play ability: cooldown haven't finished yet.")
+        }
+        if (this.usedAbilityThisTurn) {
+            throw new Error("Can't play ability: you have used it this turn already.")
+        }
+
+        this.mana -= this.active.cost;
+        this.tunrsSinceAbilityActivated = 0;
+        this.usedAbilityThisTurn = true;
+
+        switch (this.active.name) {
+            case 'Healer': {
+                const card = this.desk.find(card => card.id === targetId);
+                if (!card) {
+                    console.error("Healer: Couldn't find played card by id");
+                    throw new Error('Invalid data');
+                }
+                card.hp = card.baseHp;
+                break;
+            }
+            case 'Cleric':
+                this.desk.forEach(card =>
+                    card.hp = Math.min(card.baseHp, card.hp + 1));
+                break;
+            case 'Alchemist':
+                this.hp = Math.min(this.max_hp, Math.trunc(this.hp * 1.5));
+                break;
+            case 'Banshee': {
+                const card = opponent.desk.find(card => card.id === targetId);
+                if (!card) {
+                    console.error("Banshee: Couldn't find enemy's played this card by id");
+                    throw new Error('Invalid data');
+                }
+                card.atk = 1;
+                break;
+            }
+            case 'Merchant':
+                this.hand.forEach(card => card.cost = Math.floor(card.cost / 2));
+                break;
+            case 'Assassin': {
+                const card = this.desk.find(card => card.id === targetId);
+                if (!card) throw new Error('Invalid data');
+                card.canAttackOpponentDirectly = true;
+                break;
+            }
+            case 'Berserker': {
+                const card = this.desk.find(card => card.id === targetId);
+                if (!card) throw new Error('Invalid data');
+                card.hasAdditionalAttack = true;
+                card.hasAttackedThisTurn = false;
+                break;
+            }
+            case 'Illusionist': {
+                const card = opponent.desk.find(card => card.id === targetId)
+                    || this.desk.find(card => card.id === targetId);
+                if (!card) {
+                    console.error("Illusionist: Couldn't find played card with this id");
+                    throw new Error('Invalid data');
+                }
+                let temp = card.atk;
+                card.atk = card.hp;
+                card.hp = temp;
+                break;
+            }
+            case 'Cultist': {
+                const card = this.desk.find(card => card.id === targetId);
+                if (!card) {
+                    console.error("Cultist: Couldn't find played card with this id");
+                    throw new Error('Invalid data');
+                }
+                this.desk = this.desk.filter(c => c != card);
+                opponent.takeDamage(card.hp);
+                break;
+            }
+            case 'Windmage': {
+                const card = opponent.desk.find(card => card.id === targetId);
+                if (!card) {
+                    console.error("Windmage: Couldn't find opponet played card with this id");
+                    throw new Error('Invalid data');
+                }
+                opponent.desk = opponent.desk.filter(c => c != card);
+                opponent.hand.push(card);
+                break;
+            }
+            case 'Cryomancer': {
+                const card = opponent.desk.find(card => card.id === targetId);
+                if (!card) {
+                    console.error("Cryomancer: Couldn't find opponet played card with this id");
+                    throw new Error('Invalid data');
+                }
+                card.isFrozen = true;
+                break;
+            }
         }
     }
 }

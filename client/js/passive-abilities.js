@@ -57,7 +57,7 @@ socket.on('passive_abilities', (abilities) => {
 
 confirmPassiveBtn.addEventListener('click', () => {
     if (selectedPassive) {
-        socket.emit('set_passive_ability', selectedPassive);
+        socket.emit('set_abilities', selectedPassive);
         confirmPassiveBtn.disabled = true;
         confirmPassiveBtn.textContent = 'Waiting for opponent...';
     }
@@ -68,5 +68,5 @@ abortPassiveBtn.addEventListener('click', () => {
     window.location.href = '/';
 });
 
-socket.on('passive_ability_set', () => {
+socket.on('abilities_set', () => {
 });
