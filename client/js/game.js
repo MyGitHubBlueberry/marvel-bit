@@ -62,8 +62,8 @@ socket.on('opponent_returned', () => {
     hideStatusMsg();
 });
 
-socket.on('error_msg', (msg) => {
-    showStatusMsg(msg, 2500);
+socket.on('error_msg', async msg => {
+    await spawnMessage('Server error', msg, 3000);
 });
 
 elements.endTurnBtn.addEventListener('click', () => {
