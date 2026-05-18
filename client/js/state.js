@@ -3,5 +3,7 @@ export const gameState = {
     draggedCardEl: null,
     timerInterval: null,
     isTargetingAbility: false,
-    abilityTargetType: 'NONE'
+    abilityTargetType: 'NONE',
+    initialAnimationPlayed: false,
+    justTossedCoin: false
 };

@@ -34,9 +34,30 @@ export function togglePauseOverlay(isPaused) {
     if (elements.pauseOverlay) elements.pauseOverlay.hidden = !isPaused;
 }
 
+const COIN_TOSS_DURATION = 3000;
+const CARD_DRAW_STAGGER = 200;
+
+function getDrawDelay(index) {
+    let delay = index * CARD_DRAW_STAGGER;
+    if (gameState.justTossedCoin) delay += COIN_TOSS_DURATION;
+    return delay;
+}
+
 export function renderState(state) {
+    const turnChanged = gameState.current && gameState.current.myTurn !== state.myTurn;
     gameState.current = state;
     togglePauseOverlay(state.isPaused);
+
+    if (state.turnCount === 1 && !gameState.initialAnimationPlayed) {
+        gameState.initialAnimationPlayed = true;
+        gameState.justTossedCoin = true;
+        spawnMessage('COIN TOSS', state.myTurn ? 'YOU GO FIRST' : 'OPPONENT GOES FIRST', COIN_TOSS_DURATION);
+        setTimeout(() => { gameState.justTossedCoin = false; }, COIN_TOSS_DURATION);
+    }
+
+    if (turnChanged) {
+        playAnim(elements.turnStatus, 'anim-turn-change');
+    }
 
     renderAvatar(elements.oppAvatar, state.opponent.name, state.opponent.avatarFilename);
     elements.oppName.textContent = state.opponent.name;
@@ -253,21 +274,37 @@ export function applyHandRotation(el, index, total) {
 }
 
 function renderOppHand(handSize, hand) {
-    elements.oppHand.innerHTML = '';
+    const existing = Array.from(elements.oppHand.querySelectorAll('.battle-card'));
+    const toKeep = new Set();
     const arr = hand ? hand : Array.from({ length: handSize });
+
     arr.forEach((card, i) => {
         let el;
         if (hand) {
-            el = buildCard(card, 'hand');
+            el = existing.find(e => Number(e.dataset.cardId) === card.id);
+        }
+
+        if (el) {
+            toKeep.add(el);
         } else {
-            el = document.createElement('div');
-            el.className = 'opp-card-back battle-card battle-card--hand';
-            el.innerHTML = `<div class="opp-card-back-inner"></div>`;
+            if (hand) {
+                el = buildCard(card, 'hand');
+            } else {
+                el = document.createElement('div');
+                el.className = 'opp-card-back battle-card battle-card--hand';
+                el.innerHTML = `<div class="opp-card-back-inner"></div>`;
+            }
+            el.classList.add('anim-card-draw');
+            el.style.animationDelay = `${getDrawDelay(i)}ms`;
+            elements.oppHand.appendChild(el);
+            toKeep.add(el);
         }
 
         applyHandRotation(el, i, arr.length);
+    });
 
-        elements.oppHand.appendChild(el);
+    existing.forEach(e => {
+        if (!toKeep.has(e)) e.remove();
     });
 }
 
@@ -328,7 +365,7 @@ function updateCardStats(el, card, isSelfDesk = false) {
     const costEl = el.querySelector('.cost');
     if (costEl) costEl.classList.toggle('cost-discounted', card.cost < card.baseCost);
 
-    if (isSelfDesk && (card.isFrozen || (card.hasAttackedThisTurn && !card.hasAdditionalAttack))) {
+    if (card.isFrozen || (isSelfDesk && card.hasAttackedThisTurn && !card.hasAdditionalAttack)) {
         el.classList.add('battle-card--exhausted');
     } else {
         el.classList.remove('battle-card--exhausted');
@@ -356,6 +393,9 @@ function renderHand(container, cards) {
             toKeep.add(el);
         } else {
             el = buildCard(card, 'hand');
+            el.classList.add('anim-card-draw');
+            el.style.animationDelay = `${getDrawDelay(i)}ms`;
+
             container.appendChild(el);
             toKeep.add(el);
         }
@@ -406,7 +446,7 @@ export function buildCard(card, type) {
     el.className = `debug-card battle-card ${tier}`;
     if (type === 'hand') el.classList.add('battle-card--hand');
 
-    if (type === 'desk' && (card.isFrozen || (card.hasAttackedThisTurn && !card.hasAdditionalAttack))) {
+    if (card.isFrozen || (type === 'desk' && card.hasAttackedThisTurn && !card.hasAdditionalAttack)) {
         el.classList.add('battle-card--exhausted');
     }
 

@@ -16,9 +16,11 @@ module.exports = class Match {
         this.onStateUpdate = onStateUpdate;
         this.isPaused = false;
         this.pausedTimeRemaining = null;
+        this.turnCount = 0;
     }
 
     startTurn() {
+        this.turnCount++;
         const activePlayer = this.getActivePlayer();
         activePlayer.mana = Math.min(activePlayer.mana + activePlayer.income,
             activePlayer.max_mana);
@@ -256,6 +258,7 @@ module.exports = class Match {
 
             cardsLeftInDeck: this.deck.length,
             isPaused: this.isPaused,
+            turnCount: this.turnCount,
             timerSecondsLeft: this.isPaused
                 ? Math.ceil(this.pausedTimeRemaining / 1000)
                 : (this.turnStartedAt
