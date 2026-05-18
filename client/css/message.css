@@ -1,0 +1,66 @@
+#message-wrapper {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    width: 30em;
+}
+
+div.message-container {
+    height: min-content;
+    background-color: #DCD3E5;
+    box-sizing: border-box;
+    box-shadow:
+        0 -3px 0 0 #fff,
+        0 3px 0 0 #fff,
+        -3px 0 0 0 #fff,
+        3px 0 0 0 #fff,
+        0 -6px 0 -3px #a689ba,
+        0 6px 0 -3px #a689ba,
+        -6px 0 0 -3px #a689ba,
+        6px 0 0 -3px #a689ba;
+    border: 3px solid black;
+}
+
+div.header-flex {
+    display: flex;
+    justify-content: space-between;
+    overflow: hidden;
+    align-items: center;
+}
+
+.header-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+div.content {
+    overflow-wrap: break-word;
+}
+
+div.bar {
+    border-top: 3px solid black;
+    background: #2b1a57;
+    height: 1em;
+}
+
+div.bar .front {
+    background-color: #a689ba;
+    width: 50%;
+    height: 100%;
+}
+
+button.close-btn {
+    width: 2em;
+    height: 2em;
+    background-color: white;
+    cursor: pointer;
+}
+
+button.close-btn:active {
+    background-color: #DCD3E5;
+}

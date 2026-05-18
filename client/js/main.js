@@ -1,4 +1,5 @@
 import { socket } from './api.js';
+import { spawnMessage } from './ui.js';
 
 const options = document.getElementById("options");
 const join = document.getElementById("join");
@@ -154,17 +155,17 @@ socket.on('guest_left', () => {
     if (mainContainer) mainContainer.hidden = false;
 });
 
-socket.on('join_error', error => {
-    alert(error);
+socket.on('join_error', async error => {
+    await spawnMessage('Join error', error);
 });
 
-socket.on('error_msg', error => {
-    alert(error);
+socket.on('error_msg', async error => {
+    await spawnMessage('Server error', error);
 });
 
-socket.on('room_error', error => {
+socket.on('room_error', async error => {
     if (!isHost) {
-        alert(error);
+        await spawnMessage('Room error', error);
     }
 
     const passiveScreen = document.getElementById('passive-screen');
@@ -299,24 +300,53 @@ function showOpponentOnHostScreen(guestInfo) {
 }
 
 document.getElementById("code").addEventListener('click', _ => {
-    navigator.clipboard.writeText(document.getElementById("code").textContent).then(_ => {
-            alert('Text copied to clipboard');
-        }).catch(err => {
-            alert('Failed to copy: ', err);
+    navigator.clipboard.writeText(document.getElementById("code").textContent).then(async _ => {
+        await spawnMessage('Info', 'Text copied to clipboard');
+    }).catch(async err => {
+        await spawnMessage('Failed to copy', err);
     });
 });
 
-document.getElementById('music-toggle').addEventListener('change', function () {
+document.getElementById('music-toggle').addEventListener('change', function() {
     setMusicEnabled(this.checked);
 });
 
-document.getElementById('avatar-upload').addEventListener('change', function () {
+document.getElementById('avatar-upload').addEventListener('change', function() {
     const file = this.files[0];
     if (!file) return;
     const url = URL.createObjectURL(file);
     const wrap = document.querySelector('#customization .user-panel__avatar.big');
     if (wrap) wrap.innerHTML = `<img src="${url}" alt="preview">`;
 });
+
+document.getElementById('avatar-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(event.target);
+    try {
+        console.log('sent request');
+        const response = await fetch('/avatar', {
+            method: 'POST',
+            body: formData 
+        });
+
+        const data = await response.json();
+        console.log('parsed json');
+        if (data.error) {
+            console.log('success');
+            await spawnMessage("Upload Failed", data.message);
+        } else {
+            console.log('err');
+            await spawnMessage("Success!", data.message);
+            
+            document.getElementById("avatar-img").src = `/public/dynamic/avatars/${data.newAvatarPath}`;
+        }
+    } catch (err) {
+        console.log('network err');
+        await spawnMessage("Network Error", "Could not connect to the server.");
+    }
+});
+
 
 document.addEventListener('DOMContentLoaded', () => {
     const waitingEl1 = document.getElementById('host-waiting-text');

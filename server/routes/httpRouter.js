@@ -80,6 +80,14 @@ router.get('/game', isPlaying, userController.getGamePage);
 router.post('/avatar', isAuth, handleAvatarUpload, userController.changeAvatar);
 router.get('/debug/cards', isAuth, cardController.getDebugPage);
 router.get('/api/cards', isAuth, cardController.getCardsApi);
+router.post('/api/get-message-html', (req, res) => {
+    const { headerText, bodyText } = req.body;
+    console.log('receved request');
+    res.render('partials/message', {
+        headerText: headerText,
+        bodyText: bodyText
+    });
+});
 
 router.get('/login', isGuest, authController.getLogin);
 router.post('/login', isGuest, authController.postLogin);

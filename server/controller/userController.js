@@ -81,24 +81,29 @@ const userController = {
         try {
             const user = await User.find(req.session.userId);
             if (req.fileValidationError) {
-                return res.render('main', {
-                    error: req.fileValidationError,
-                    userName: user.login,
-                    userAvatarFilename: user.avatar_path
+                return res.status(400).json({
+                    error: true,
+                    message: req.fileValidationError
                 });
             }
-            user.avatar_path = req.file?.filename
+
+            user.avatar_path = req.file?.filename;
             await User.updateAvatar(req.session.userId, user.avatar_path);
-            res.render('main', {
-                error: null,
-                userAvatarFilename: user.avatar_path,
-                userName: user.login,
+
+            res.status(200).json({
+                error: false,
+                message: "Avatar updated successfully!",
+                newAvatarPath: user.avatar_path
             });
+
         } catch (err) {
             console.error('Failed to update the avatar: ', err);
-            res.redirect('/');
+            res.status(500).json({
+                error: true,
+                message: "A server error occurred while updating the avatar."
+            });
         }
-    },
+    }
 }
 
 module.exports = userController;

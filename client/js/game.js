@@ -1,6 +1,6 @@
 import { socket } from './api.js';
 import { gameState } from './state.js';
-import { renderState, handleGameEvent, resetTimer, showOverlay, showStatusMsg, hideStatusMsg, elements } from './ui.js';
+import { renderState, handleGameEvent, resetTimer, showOverlay, showStatusMsg, hideStatusMsg, elements, spawnMessage } from './ui.js';
 import { initDragAndDrop } from './drag.js';
 
 function showOfflineModal(statusText) {

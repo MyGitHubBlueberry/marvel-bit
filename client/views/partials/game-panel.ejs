@@ -39,11 +39,8 @@
         </div>
 
         <div id="customization" hidden>
-            <form action="/avatar" method="POST" enctype="multipart/form-data">
+            <form enctype="multipart/form-data" id="avatar-form">
                 <div class="game-container__content">
-                    <% if (error) { %>
-                        <div class="error-msg"><%= error %></div>
-                    <% } %>
                     <div class="two-col-grid">
                         <label for="avatar-upload" class="user-panel__avatar big avatar-clickable">
                             <% if (typeof userAvatarFilename !=='undefined' && userAvatarFilename) { %>

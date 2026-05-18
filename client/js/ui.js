@@ -391,3 +391,26 @@ export function buildCard(card, type) {
     `;
     return el;
 }
+
+export async function spawnMessage(header, body) {
+    const response = await fetch('/api/get-message-html', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ headerText: header, bodyText: body })
+    });
+
+    const html = await response.text();
+
+    const wrapper = document.getElementById('message-wrapper');
+    wrapper.insertAdjacentHTML('beforeend', html);
+}
+
+document.getElementById('message-wrapper').addEventListener('click', (event) => {
+    if (event.target.classList.contains('close-btn')) {
+        const messageToClose = event.target.closest('.message-container');
+        if (messageToClose) {
+            messageToClose.remove();
+        }
+    }
+});
+
