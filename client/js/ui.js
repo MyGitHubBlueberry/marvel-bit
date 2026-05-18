@@ -284,7 +284,7 @@ function updateCardStats(el, card, isSelfDesk = false) {
     updateStat('.def', card.def);
     updateStat('.cost', card.cost);
 
-    if (isSelfDesk && card.hasAttackedThisTurn) {
+    if (isSelfDesk && card.hasAttackedThisTurn && !card.hasAdditionalAttack) {
         el.classList.add('battle-card--exhausted');
     } else {
         el.classList.remove('battle-card--exhausted');
@@ -308,6 +308,7 @@ function renderHand(container, cards) {
     cards.forEach((card, i) => {
         let el = existing.find(e => Number(e.dataset.cardId) === card.id);
         if (el) {
+            updateCard(card);
             toKeep.add(el);
         } else {
             el = buildCard(card, 'hand');
@@ -323,6 +324,8 @@ function renderHand(container, cards) {
             el.style.margin = '';
         }
 
+        //todo: abstract rotation into a function and call it here 
+        // and when card was picked up and placed back
         const mid = (cards.length - 1) / 2;
         const dist = i - mid;
         const rot = dist * 5;
@@ -345,12 +348,23 @@ function getTier(card) {
     return 'common';
 }
 
+function updateCard(card) {
+    const costElement = document.getElementById(`card-${card.id}-cost`);
+    if (costElement) {
+        costElement.innerText = card.cost;
+    }
+    document.getElementById(`card-${card.id}-atk`).innerText = card.atk;
+    document.getElementById(`card-${card.id}-def`).innerText = card.def;
+    document.getElementById(`card-${card.id}-hp`).innerText = card.hp;
+    console.log('card updated');
+}
+
 export function buildCard(card, type) {
     const tier = getTier(card);
     const el = document.createElement('article');
     el.className = `debug-card battle-card ${tier}`;
     if (type === 'hand') el.classList.add('battle-card--hand');
-    if (type === 'desk' && card.hasAttackedThisTurn) {
+    if (type === 'desk' && card.hasAttackedThisTurn && !card.hasAdditionalAttack) {
         el.classList.add('battle-card--exhausted');
     }
     if (card.attackBonus > 0) {
@@ -360,8 +374,8 @@ export function buildCard(card, type) {
     if (type === 'hand') el.dataset.cost = card.cost;
 
     el.innerHTML = `
-        ${type === 'hand' || type === 'debug' ? `<div class="card-stat cost">${card.cost}</div>` : ''}
-        <div class="card-stat def">${card.def}</div>
+        ${type === 'hand' || type === 'debug' ? `<div class="card-stat cost" id="card-${card.id}-cost">${card.cost}</div>` : ''}
+        <div class="card-stat def" id="card-${card.id}-def">${card.def}</div>
         <div class="debug-card-name-wrap">
             <span class="debug-card-name">${card.name}</span>
         </div>
@@ -372,8 +386,8 @@ export function buildCard(card, type) {
         }
         </div>
         <div class="debug-card-stats">
-            <div class="card-stat atk">${card.atk}</div>
-            <div class="card-stat hp">${card.hp}</div>
+            <div class="card-stat atk" id="card-${card.id}-atk">${card.atk}</div>
+            <div class="card-stat hp" id="card-${card.id}-hp">${card.hp}</div>
         </div>
     `;
     return el;
