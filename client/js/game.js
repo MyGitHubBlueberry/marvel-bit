@@ -103,6 +103,11 @@ elements.backBtn.addEventListener('click', () => {
     window.location.href = '/';
 });
 
+document.getElementById('leave-game-btn').addEventListener('click', () => {
+    socket.emit('leave_game');
+    window.location.href = '/';
+});
+
 document.addEventListener('DOMContentLoaded', () => {
     initDragAndDrop();
 });

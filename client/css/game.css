@@ -20,6 +20,37 @@ body {
     margin: 0;
 }
 
+.self-bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.leave-game-btn {
+    background: none;
+    border: 2px solid #f87171;
+    border-radius: 6px;
+    color: #f87171;
+    cursor: pointer;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+    flex-shrink: 0;
+}
+
+.leave-game-btn svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+.leave-game-btn:hover {
+    background: #f87171;
+    color: #1e0a3c;
+}
+
 .timer {
     font-weight: bold;
     color: #f87171;
