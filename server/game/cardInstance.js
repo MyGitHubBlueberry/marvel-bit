@@ -65,7 +65,6 @@ module.exports = class CardInstance {
         this.hasAdditionalAttack = false;
         this.canAttackOpponentDirectly = false;
         this.attackBonus = 0;
-        this.isFrozen = false;
     }
 
     resetTurn() {
@@ -73,7 +72,7 @@ module.exports = class CardInstance {
         this.#resetAbilityFlags();
     }
 
-    // unfreeze() {
-    //     this.isFrozen = false;
-    // }
+    unfreeze() {
+        this.isFrozen = false;
+    }
 }
