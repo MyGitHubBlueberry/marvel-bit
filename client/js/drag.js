@@ -1,6 +1,6 @@
 import { gameState } from './state.js';
 import { socket } from './api.js';
-import { elements, showStatusMsg } from './ui.js';
+import { elements, showStatusMsg, applyHandRotation } from './ui.js';
 
 export function initDragAndDrop() {
     let dragOrigin = null;
@@ -131,6 +131,12 @@ export function initDragAndDrop() {
                 gameState.draggedCardEl.style.top = '';
                 gameState.draggedCardEl.style.zIndex = '';
                 gameState.draggedCardEl.style.margin = '';
+                gameState.draggedCardEl.style.transform = '';
+
+                const hand = elements.selfHand;
+                const cards = Array.from(hand.querySelectorAll('.battle-card'));
+                const idx = cards.indexOf(gameState.draggedCardEl);
+                if (idx !== -1) applyHandRotation(gameState.draggedCardEl, idx, cards.length);
             }
         } else if (dragType === 'attack') {
             dragSvg.style.display = 'none';

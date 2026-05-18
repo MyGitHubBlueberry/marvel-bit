@@ -245,6 +245,13 @@ function renderAvatar(el, name, avatarFilename) {
     }
 }
 
+export function applyHandRotation(el, index, total) {
+    const mid = (total - 1) / 2;
+    const dist = index - mid;
+    el.style.setProperty('--rot', `${dist * 5}deg`);
+    el.style.setProperty('--ty', `${Math.abs(dist) * 4}px`);
+}
+
 function renderOppHand(handSize, hand) {
     elements.oppHand.innerHTML = '';
     const arr = hand ? hand : Array.from({ length: handSize });
@@ -258,13 +265,7 @@ function renderOppHand(handSize, hand) {
             el.innerHTML = `<div class="opp-card-back-inner"></div>`;
         }
 
-        const mid = (arr.length - 1) / 2;
-        const dist = i - mid;
-        const rot = dist * 5;
-        const ty = Math.abs(dist) * 4;
-
-        el.style.setProperty('--rot', `${rot}deg`);
-        el.style.setProperty('--ty', `${ty}px`);
+        applyHandRotation(el, i, arr.length);
 
         elements.oppHand.appendChild(el);
     });
@@ -367,15 +368,7 @@ function renderHand(container, cards) {
             el.style.margin = '';
         }
 
-        //todo: abstract rotation into a function and call it here 
-        // and when card was picked up and placed back
-        const mid = (cards.length - 1) / 2;
-        const dist = i - mid;
-        const rot = dist * 5;
-        const ty = Math.abs(dist) * 4;
-
-        el.style.setProperty('--rot', `${rot}deg`);
-        el.style.setProperty('--ty', `${ty}px`);
+        applyHandRotation(el, i, cards.length);
     });
 
     existing.forEach(e => {
