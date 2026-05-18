@@ -47,6 +47,7 @@ module.exports = function(io, socket, session) {
             }
 
             if (roomData.match) {
+                if (roomData.match.isPaused) roomData.match.resume();
                 socket.to(playerData.roomCode).emit('opponent_returned', 'Opponent returned.');
                 socket.emit('restore_game',
                     roomData.match.getPublicState(session.userId));

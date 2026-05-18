@@ -35,6 +35,8 @@ module.exports = function(server, sessionMiddleware) {
                         playerData.disconnectTimer = null;
                     }
 
+                    if (roomData.match) roomData.match.resume();
+
                     socket.to(playerData.roomCode).emit('opponent_returned',
                         'Opponent returned.');
                 }
@@ -54,6 +56,8 @@ module.exports = function(server, sessionMiddleware) {
 
             if (roomData && roomData.status === 'PLAYING') {
                 console.log(`User ${session.userId} disconnected. Starting 30s grace period...`);
+
+                if (roomData.match) roomData.match.pause();
 
                 socket.to(playerData.roomCode).emit('opponent_disconnected',
                     'Opponent lost connection. Waiting for them to return...');

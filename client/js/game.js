@@ -55,6 +55,7 @@ socket.on('match_forfeited', (msg) => {
 });
 
 socket.on('opponent_disconnected', (msg) => {
+    clearInterval(gameState.timerInterval);
     showStatusMsg(msg);
 });
 

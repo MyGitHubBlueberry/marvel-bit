@@ -14,6 +14,8 @@ module.exports = class Match {
         this.turnTimer = null;
         this.winnerId = null;
         this.onStateUpdate = onStateUpdate;
+        this.isPaused = false;
+        this.pausedTimeRemaining = null;
     }
 
     startTurn() {
@@ -58,8 +60,36 @@ module.exports = class Match {
         });
     }
 
+    pause() {
+        if (this.isPaused || this.status !== 'ONGOING') return;
+        this.isPaused = true;
+        clearTimeout(this.turnTimer);
+        this.turnTimer = null;
+        this.pausedTimeRemaining = Math.max(0, Match.MAX_TIMER - (Date.now() - this.turnStartedAt));
+    }
+
+    resume() {
+        if (!this.isPaused || this.status !== 'ONGOING') return;
+        this.isPaused = false;
+        const remaining = this.pausedTimeRemaining ?? Match.MAX_TIMER;
+        this.pausedTimeRemaining = null;
+        this.turnStartedAt = Date.now() - (Match.MAX_TIMER - remaining);
+        this.turnTimer = setTimeout(() => {
+            this.endTurn();
+            this.onStateUpdate({
+                action: 'TURN_ENDED',
+                animationData: {
+                    newActivePlayerId: this.activePlayerId,
+                    isTurnTimeEnded: true
+                }
+            });
+        }, remaining);
+        this.onStateUpdate({ action: 'GAME_RESUMED', animationData: null });
+    }
+
     handlePlayerAction(userId, actionType, payload) {
         if (this.status !== 'ONGOING') return false;
+        if (this.isPaused) throw new Error('Game is paused while opponent reconnects.');
         if (userId !== this.activePlayerId) throw new Error("It is not your turn!");
 
         const player = this.getActivePlayer();
@@ -225,9 +255,12 @@ module.exports = class Match {
             },
 
             cardsLeftInDeck: this.deck.length,
-            timerSecondsLeft: this.turnStartedAt
-                ? Math.max(0, Math.ceil((Match.MAX_TIMER - (Date.now() - this.turnStartedAt)) / 1000))
-                : Math.ceil(Match.MAX_TIMER / 1000)
+            isPaused: this.isPaused,
+            timerSecondsLeft: this.isPaused
+                ? Math.ceil(this.pausedTimeRemaining / 1000)
+                : (this.turnStartedAt
+                    ? Math.max(0, Math.ceil((Match.MAX_TIMER - (Date.now() - this.turnStartedAt)) / 1000))
+                    : Math.ceil(Match.MAX_TIMER / 1000))
         };
     }
 }
