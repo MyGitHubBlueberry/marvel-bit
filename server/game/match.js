@@ -147,6 +147,7 @@ module.exports = class Match {
         const player = this.getActivePlayer();
         player.tunrsSinceAbilityActivated++;
         player.usedAbilityThisTurn = false;
+        // player.desk.forEach(card => card.unfreeze());
         this.activePlayerId = this.activePlayerId === this.player1.userId
             ? this.player2.userId
             : this.player1.userId;

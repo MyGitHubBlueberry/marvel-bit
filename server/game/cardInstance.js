@@ -37,7 +37,6 @@ module.exports = class CardInstance {
     }
 
     attack(target, ability) {
-        this.#activateAbility(ability);
         if (this.isFrozen) {
             throw new Error(`${this.name} is frozen. It can't attack this turn.`);
         }
@@ -61,30 +60,20 @@ module.exports = class CardInstance {
         return [dealt, received];
     }
 
-    #activateAbility(ability) {
-        switch (ability) {
-            case 'Brute':
-                this.ignoreShields = true;
-                break;
-            case 'Barbarian':
-                this.attackBonus = 0.5;
-                break;
-            case 'Berserker':
-                this.hasAdditionalAttack = false;
-                break;
-        }
-    }
-
     #resetAbilityFlags() {
-        this.isFrozen = false;
         this.ignoreShields = false;
         this.hasAdditionalAttack = false;
         this.canAttackOpponentDirectly = false;
         this.attackBonus = 0;
+        this.isFrozen = false;
     }
 
     resetTurn() {
         this.hasAttackedThisTurn = false;
         this.#resetAbilityFlags();
     }
+
+    // unfreeze() {
+    //     this.isFrozen = false;
+    // }
 }

@@ -159,9 +159,15 @@ module.exports = class Player {
                 const card = this.desk.find(card => card.id === targetId);
                 if (!card) throw new Error('Invalid data');
                 card.hasAdditionalAttack = true;
-                card.hasAttackedThisTurn = false;
                 break;
             }
+            case 'Barbarian':
+                console.log('activated barbarian');
+                this.desk.forEach(card => card.attackBonus = 0.5);
+                break;
+            case 'Brute':
+                this.desk.forEach(card => ignoreShields = true);
+                break;
             case 'Illusionist': {
                 const card = opponent.desk.find(card => card.id === targetId)
                     || this.desk.find(card => card.id === targetId);

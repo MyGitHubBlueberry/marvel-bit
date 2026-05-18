@@ -42,6 +42,7 @@ socket.on('restore_game', (state) => {
 });
 
 socket.on('game_update', (data) => {
+    console.log(data);
     if (data.state) {
         renderState(data.state);
         resetTimer(data.state.timerSecondsLeft);
