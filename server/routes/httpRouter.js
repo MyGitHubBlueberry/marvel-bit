@@ -78,7 +78,7 @@ const handleAvatarUpload = (req, res, next) => {
 router.get('/', isAuth, userController.getMainPage);
 router.get('/game', isPlaying, userController.getGamePage);
 router.post('/avatar', isAuth, handleAvatarUpload, userController.changeAvatar);
-router.get('/debug/cards', isAuth, cardController.getDebugPage);
+router.get('/library', isAuth, cardController.getDebugPage);
 router.get('/api/cards', isAuth, cardController.getCardsApi);
 router.post('/api/get-message-html', (req, res) => {
     const { headerText, bodyText } = req.body;

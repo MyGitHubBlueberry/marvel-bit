@@ -18,6 +18,10 @@ document.getElementById("avatar").addEventListener('click', _ => {
     showCustomization();
 });
 
+document.getElementById("library-btn").addEventListener('click', _ => {
+    window.location.href = '/library';
+});
+
 document.getElementById("settings-btn").addEventListener('click', _ => {
     showCustomization();
 });
