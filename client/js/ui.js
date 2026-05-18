@@ -26,11 +26,17 @@ export const elements = {
     abilityName: document.getElementById('ability-name'),
     abilityCost: document.getElementById('ability-cost'),
     abilityBtn: document.getElementById('ability-btn'),
-    abilityCooldown: document.getElementById('ability-cooldown')
+    abilityCooldown: document.getElementById('ability-cooldown'),
+    pauseOverlay: document.getElementById('pause-overlay')
 };
+
+export function togglePauseOverlay(isPaused) {
+    if (elements.pauseOverlay) elements.pauseOverlay.hidden = !isPaused;
+}
 
 export function renderState(state) {
     gameState.current = state;
+    togglePauseOverlay(state.isPaused);
 
     renderAvatar(elements.oppAvatar, state.opponent.name, state.opponent.avatarFilename);
     elements.oppName.textContent = state.opponent.name;
@@ -176,10 +182,18 @@ export function spawnDamageFloater(el, text, color = null) {
 }
 
 
-export function resetTimer(secondsLeft = 30) {
+export function resetTimer(secondsLeft, isPaused = false) {
     clearInterval(gameState.timerInterval);
-    let seconds = secondsLeft;
-    elements.timerEl.textContent = seconds;
+
+    if (secondsLeft !== undefined && secondsLeft !== null) {
+        elements.timerEl.textContent = secondsLeft;
+    }
+
+    elements.timerEl.classList.toggle('timer--paused', isPaused);
+
+    if (isPaused) return;
+
+    let seconds = secondsLeft ?? 30;
     gameState.timerInterval = setInterval(() => {
         seconds--;
         elements.timerEl.textContent = Math.max(seconds, 0);

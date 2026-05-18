@@ -38,29 +38,31 @@ socket.on('restore_menu', () => {
 
 socket.on('restore_game', (state) => {
     renderState(state);
-    resetTimer(state.timerSecondsLeft);
+    resetTimer(state.timerSecondsLeft, state.isPaused);
 });
 
 socket.on('game_update', (data) => {
     if (data.state) {
         renderState(data.state);
-        resetTimer(data.state.timerSecondsLeft);
+        resetTimer(data.state.timerSecondsLeft, data.state.isPaused);
     }
     if (data.event) handleGameEvent(data.event);
 });
 
 socket.on('match_forfeited', (msg) => {
     clearInterval(gameState.timerInterval);
+    togglePauseOverlay(false);
     showOverlay('MATCH OVER', msg);
 });
 
 socket.on('opponent_disconnected', (msg) => {
     clearInterval(gameState.timerInterval);
-    showStatusMsg(msg);
+    togglePauseOverlay(true);
+    resetTimer(gameState.current?.timerSecondsLeft, true);
 });
 
 socket.on('opponent_returned', () => {
-    hideStatusMsg();
+    togglePauseOverlay(false);
 });
 
 socket.on('error_msg', async msg => {

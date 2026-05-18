@@ -15,6 +15,13 @@
     <%- include('partials/server-offline-modal') %>
 
         <div class="battle-page">
+            <div id="pause-overlay" class="game-overlay" hidden>
+                <div class="game-overlay__inner">
+                    <h2>Game Paused</h2>
+                    <p>Opponent lost connection.<br>Waiting for them to return...</p>
+                </div>
+            </div>
+
             <div id="game-overlay" class="game-overlay" hidden>
                 <div class="game-overlay__inner">
                     <h2 id="overlay-title"></h2>
