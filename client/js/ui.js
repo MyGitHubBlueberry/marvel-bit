@@ -402,6 +402,7 @@ export async function spawnMessage(header, body, timeoutDuration) {
     const html = await response.text();
 
     const wrapper = document.getElementById('message-wrapper');
+    if (!wrapper) return;
     wrapper.insertAdjacentHTML('beforeend', html);
     const message = wrapper.lastElementChild;
 
@@ -421,7 +422,7 @@ export async function spawnMessage(header, body, timeoutDuration) {
     }, timeoutDuration);
 }
 
-document.getElementById('message-wrapper').addEventListener('click', (event) => {
+document.getElementById('message-wrapper')?.addEventListener('click', (event) => {
     if (event.target.classList.contains('close-btn')) {
         const message = event.target.closest('.message-container');
         if (message) {
