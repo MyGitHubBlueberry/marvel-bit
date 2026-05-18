@@ -58,7 +58,6 @@ function showOfflineModal(statusText) {
 socket.on('connect', () => {
     document.getElementById('server-offline-modal').hidden = true;
     socket.emit('check_status');
-    console.log('check_status');
 });
 
 socket.on('disconnect', () => {

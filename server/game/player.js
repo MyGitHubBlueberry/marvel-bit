@@ -162,7 +162,6 @@ module.exports = class Player {
                 break;
             }
             case 'Barbarian':
-                console.log('activated barbarian');
                 this.desk.forEach(card => card.attackBonus = 0.5);
                 break;
             case 'Brute':

@@ -129,9 +129,6 @@ export function handleGameEvent(event) {
         const source = animationData.userId === gameState.current.me.userId ? elements.selfAvatar : elements.oppAvatar;
         spawnDamageFloater(source, animationData.abilityName, '#a78bfa');
 
-        console.log('ability activated');
-        console.log('Barbarian ', animationData.abilityName === 'Barbarian');
-        console.log('equal id ', animationData.userId === gameState.current.me.userId);
         if (animationData.abilityName === 'Barbarian' && animationData.userId === gameState.current.me.userId) {
             renderDesk(elements.selfDesk, gameState.current.me.desk, true);
         }
@@ -293,9 +290,7 @@ function updateCardStats(el, card, isSelfDesk = false) {
         el.classList.remove('battle-card--exhausted');
     }
 
-    console.log('atk bonus: ', card.attackBonus);
     if (card.attackBonus > 0) {
-        console.log('added');
         el.classList.add('battle-card--barbarian');
     } else {
         el.classList.remove('battle-card--barbarian');
@@ -361,7 +356,6 @@ function updateCard(card) {
     document.getElementById(`card-${card.id}-atk`).innerText = card.atk;
     document.getElementById(`card-${card.id}-def`).innerText = card.def;
     document.getElementById(`card-${card.id}-hp`).innerText = card.hp;
-    console.log('card updated');
 }
 
 export function buildCard(card, type) {
