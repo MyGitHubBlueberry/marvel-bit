@@ -11,6 +11,7 @@ module.exports = class CardInstance {
         this.atk = card.atk;
         this.def = card.def;
         this.cost = card.cost;
+        this.baseCost = card.cost;
 
         this.name = card.name;
         this.description = card.description;

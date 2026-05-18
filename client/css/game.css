@@ -528,9 +528,82 @@ body {
 
 .battle-card.debug-card.battle-card--barbarian {
     --card-color: #ef4444;
-    box-shadow: 
+    box-shadow:
         0 -3px 0 0 #ef4444, 0 3px 0 0 #ef4444, -3px 0 0 0 #ef4444, 3px 0 0 0 #ef4444,
         0 -6px 0 -3px var(--card-color), 0 6px 0 -3px var(--card-color), -6px 0 0 -3px var(--card-color), 6px 0 0 -3px var(--card-color);
+}
+
+.battle-card.debug-card.battle-card--frozen {
+    --card-color: #3b82f6;
+    box-shadow:
+        0 -3px 0 0 #3b82f6, 0 3px 0 0 #3b82f6, -3px 0 0 0 #3b82f6, 3px 0 0 0 #3b82f6,
+        0 -6px 0 -3px var(--card-color), 0 6px 0 -3px var(--card-color), -6px 0 0 -3px var(--card-color), 6px 0 0 -3px var(--card-color);
+}
+
+.battle-card--frozen .debug-card-image {
+    filter: hue-rotate(180deg) brightness(1.2) saturate(1.5);
+}
+
+.battle-card.debug-card.battle-card--assassin {
+    --card-color: #a855f7;
+    box-shadow:
+        0 -3px 0 0 #a855f7, 0 3px 0 0 #a855f7, -3px 0 0 0 #a855f7, 3px 0 0 0 #a855f7,
+        0 -6px 0 -3px var(--card-color), 0 6px 0 -3px var(--card-color), -6px 0 0 -3px var(--card-color), 6px 0 0 -3px var(--card-color);
+}
+
+.battle-card.debug-card.battle-card--brute {
+    --card-color: #f97316;
+    box-shadow:
+        0 -3px 0 0 #f97316, 0 3px 0 0 #f97316, -3px 0 0 0 #f97316, 3px 0 0 0 #f97316,
+        0 -6px 0 -3px var(--card-color), 0 6px 0 -3px var(--card-color), -6px 0 0 -3px var(--card-color), 6px 0 0 -3px var(--card-color);
+}
+
+.battle-card.debug-card.battle-card--berserker {
+    --card-color: #eab308;
+    box-shadow:
+        0 -3px 0 0 #eab308, 0 3px 0 0 #eab308, -3px 0 0 0 #eab308, 3px 0 0 0 #eab308,
+        0 -6px 0 -3px var(--card-color), 0 6px 0 -3px var(--card-color), -6px 0 0 -3px var(--card-color), 6px 0 0 -3px var(--card-color);
+}
+
+.stat-buffed {
+    color: #ef4444 !important;
+    text-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
+}
+
+.cost-discounted {
+    color: #4ade80 !important;
+    text-shadow: 0 0 6px rgba(74, 222, 128, 0.6);
+    animation: pulse-stat 1s infinite alternate;
+}
+
+@keyframes pulse-stat {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.2);
+    }
+}
+
+.anim-heal {
+    animation: flash-heal 0.8s ease-in-out;
+}
+
+@keyframes flash-heal {
+    0% {
+        filter: brightness(1);
+    }
+
+    50% {
+        filter: brightness(1.6) saturate(1.8);
+        outline: 4px solid #4ade80;
+        box-shadow: 0 0 20px #4ade80;
+    }
+
+    100% {
+        filter: brightness(1);
+    }
 }
 
 .battle-status--yours {
