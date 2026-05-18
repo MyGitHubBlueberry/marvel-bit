@@ -287,7 +287,7 @@ function updateCardStats(el, card, isSelfDesk = false) {
     updateStat('.def', card.def);
     updateStat('.cost', card.cost);
 
-    if (isSelfDesk && card.hasAttackedThisTurn && !card.hasAdditionalAttack) {
+    if (isSelfDesk && (card.isFrozen || (card.hasAttackedThisTurn && !card.hasAdditionalAttack))) {
         el.classList.add('battle-card--exhausted');
     } else {
         el.classList.remove('battle-card--exhausted');
@@ -369,7 +369,7 @@ export function buildCard(card, type) {
     const el = document.createElement('article');
     el.className = `debug-card battle-card ${tier}`;
     if (type === 'hand') el.classList.add('battle-card--hand');
-    if (type === 'desk' && card.hasAttackedThisTurn && !card.hasAdditionalAttack) {
+    if (type === 'desk' && (card.isFrozen || (card.hasAttackedThisTurn && !card.hasAdditionalAttack))) {
         el.classList.add('battle-card--exhausted');
     }
     if (card.attackBonus > 0) {
