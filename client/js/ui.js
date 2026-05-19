@@ -135,6 +135,15 @@ export async function renderState(state) {
         const won = state.winnerId === state.me.userId;
         showOverlay(won ? 'YOU WIN!' : 'YOU LOSE!');
     }
+
+    const tooltipPassiveName = document.getElementById('tooltip-passive-name');
+    const tooltipPassiveDesc = document.getElementById('tooltip-passive-desc');
+    const tooltipActiveName = document.getElementById('tooltip-active-name');
+    const tooltipActiveDesc = document.getElementById('tooltip-active-desc');
+    if (tooltipPassiveName) tooltipPassiveName.textContent = state.me.passive.name;
+    if (tooltipPassiveDesc) tooltipPassiveDesc.textContent = state.me.passive.description ?? '';
+    if (tooltipActiveName) tooltipActiveName.textContent = state.me.active.name;
+    if (tooltipActiveDesc) tooltipActiveDesc.textContent = state.me.active.description ?? '';
 }
 
 export function handleGameEvent(event) {
