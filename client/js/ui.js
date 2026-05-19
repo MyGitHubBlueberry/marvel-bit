@@ -511,7 +511,7 @@ export async function spawnMessage(header, body, timeoutDuration) {
     }, timeoutDuration);
 }
 
-document.getElementById('message-wrapper')?.addEventListener('click', (event) => {
+document.getElementById('message-wrapper').addEventListener('click', (event) => {
     if (event.target.classList.contains('close-btn')) {
         const message = event.target.closest('.message-container');
         if (message) {
