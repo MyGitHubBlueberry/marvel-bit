@@ -17,6 +17,7 @@ module.exports = class Player {
         this.desk = [];
         this.tunrsSinceAbilityActivated = 0;
         this.usedAbilityThisTurn = false;
+        this.playedCardThisTurn = false;
 
         this.#handleStatAffectingPassive();
     }

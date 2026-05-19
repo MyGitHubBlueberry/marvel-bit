@@ -19,6 +19,7 @@ module.exports = class Match {
     startTurn() {
         this.turnCount++;
         const activePlayer = this.getActivePlayer();
+        activePlayer.playedCardThisTurn = false;
         activePlayer.mana = Math.min(activePlayer.mana + activePlayer.income,
             activePlayer.max_mana);
         activePlayer.desk.forEach(card => card.resetTurn());
@@ -98,6 +99,7 @@ module.exports = class Match {
 
         if (actionType === 'PLAY_CARD') {
             player.playCardToDesk(payload.cardId);
+            player.playedCardThisTurn = true;
             eventData = {
                 action: 'CARD_PLAYED',
                 animation_data: {
@@ -259,7 +261,8 @@ module.exports = class Match {
     }
 
     canReplaceCard(player) {
-        return player.hand.length > 0
+        return !player.playedCardThisTurn
+            && player.hand.length > 0
             && this.deck.length > 0;
     }
 
