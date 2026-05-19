@@ -107,7 +107,7 @@
                     </div>
 
                     <div class="self-bottom-bar">
-                        <div class="battle-player-bar">
+                        <div class="battle-player-bar battle-player-bar--hoverable">
                             <div class="battle-avatar" id="self-avatar">
                                 <% if (userAvatarFilename) { %>
                                     <img src="/public/dynamic/avatars/<%= userAvatarFilename %>" alt="<%= userName %>">
@@ -125,6 +125,19 @@
                                         <span class="battle-stat battle-coin" id="self-mana">🪙 --</span>
                                     </div>
                                 </div>
+                            </div>
+                            <div class="abilities-tooltip" id="abilities-tooltip">
+                                <div class="abilities-tooltip__row">
+                                    <span class="abilities-tooltip__label">Passive</span>
+                                    <span class="abilities-tooltip__name" id="tooltip-passive-name">--</span>
+                                </div>
+                                <div class="abilities-tooltip__desc" id="tooltip-passive-desc"></div>
+                                <div class="abilities-tooltip__divider"></div>
+                                <div class="abilities-tooltip__row">
+                                    <span class="abilities-tooltip__label">Active</span>
+                                    <span class="abilities-tooltip__name" id="tooltip-active-name">--</span>
+                                </div>
+                                <div class="abilities-tooltip__desc" id="tooltip-active-desc"></div>
                             </div>
                         </div>
                         <button class="leave-game-btn" id="leave-game-btn" title="Leave game">
