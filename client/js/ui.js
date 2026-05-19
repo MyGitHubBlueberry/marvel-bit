@@ -167,8 +167,12 @@ export function handleGameEvent(event) {
             if (animationData.receivedDmg > 0) spawnDamageFloater(attacker, `-${animationData.receivedDmg}`);
         }
         if (target) {
-            playAnim(target, 'anim-damage');
-            if (animationData.dealtDmg > 0) spawnDamageFloater(target, `-${animationData.dealtDmg}`);
+            if (animationData.dodged) {
+                spawnDamageFloater(target, 'MISS', '#facc15');
+            } else {
+                playAnim(target, 'anim-damage');
+                if (animationData.dealtDmg > 0) spawnDamageFloater(target, `-${animationData.dealtDmg}`);
+            }
         }
     } else if (action === 'ABILITY_ACTIVATED') {
         const source = animationData.userId === gameState.current.me.userId ? elements.selfAvatar : elements.oppAvatar;
