@@ -22,7 +22,7 @@ socket.on('passive_abilities', (abilities) => {
 
     abilities.forEach((ability, index) => {
         const card = document.createElement('div');
-        card.className = 'passive-card drop-in';
+        card.className = 'passive-card';
         card.style.animationDelay = `${index * 0.2}s`;
         card.dataset.name = ability.name;
 
