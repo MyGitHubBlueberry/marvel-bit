@@ -19,6 +19,33 @@
 
     <p id="cards-status" class="cards-status">Loading cards...</p>
     <div id="cards-grid" class="cards-grid"></div>
+
+    <dialog id="card-modal" class="card-modal-overlay" aria-labelledby="modal-card-name" hidden>
+        <div class="pixel-window card-modal-box">
+            <div class="window-header">
+                <span id="modal-card-name">Card Details</span>
+                <button class="close-btn" id="close-modal-btn" aria-label="Close">X</button>
+            </div>
+            <div class="window-content card-modal-content">
+                <div class="card-modal-left">
+                    <img id="modal-card-img" class="card-modal-img" src="" alt="Card art">
+                </div>
+                <div class="card-modal-right">
+                    <p id="modal-card-desc" class="card-modal-desc"></p>
+                    <div class="card-modal-stats">
+                        <div class="modal-stat"><span class="stat-icon hp-icon"></span> <span id="modal-card-hp"></span>
+                            HP</div>
+                        <div class="modal-stat"><span class="stat-icon atk-icon"></span> <span
+                                id="modal-card-atk"></span> ATK</div>
+                        <div class="modal-stat"><span class="stat-icon def-icon"></span> <span
+                                id="modal-card-def"></span> DEF</div>
+                        <div class="modal-stat"><span class="stat-icon cost-icon"></span> <span
+                                id="modal-card-cost"></span> COST</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </dialog>
 </body>
 
 </html>
