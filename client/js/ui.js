@@ -385,6 +385,7 @@ function updateCardStats(el, card, isSelfDesk = false) {
     updateStat('.atk', displayAtk);
     updateStat('.def', card.def);
     updateStat('.cost', card.cost);
+    el.dataset.cost = card.cost;
 
     const atkEl = el.querySelector('.atk');
     if (atkEl) atkEl.classList.toggle('stat-buffed', card.attackBonus > 0);
@@ -410,14 +411,14 @@ function updateCardStats(el, card, isSelfDesk = false) {
 function renderHand(container, cards) {
     const existing = Array.from(container.querySelectorAll('.battle-card'));
     const toKeep = new Set();
+    let newCardCount = 0;
 
     if (!cards) cards = [];
 
     cards.forEach((card, i) => {
         let el = existing.find(e => Number(e.dataset.cardId) === card.id);
-        let newCardCount = 0;
         if (el) {
-            updateCard(card);
+            updateCard(el, card);
             toKeep.add(el);
         } else {
             el = buildCard(card, 'hand');
@@ -452,20 +453,24 @@ function getTier(card) {
     return 'common';
 }
 
-function updateCard(card) {
-    const costElement = document.getElementById(`card-${card.id}-cost`);
+function updateCard(el, card) {
+    el.dataset.cost = card.cost;
+    const costElement = el.querySelector('.cost');
     if (costElement) {
         costElement.innerText = card.cost;
         costElement.classList.toggle('cost-discounted', card.cost < card.baseCost);
     }
     const displayAtk = card.atk + Math.trunc((card.attackBonus || 0) * card.atk);
-    const atkEl = document.getElementById(`card-${card.id}-atk`);
+    const atkEl = el.querySelector('.atk');
     if (atkEl) {
         atkEl.innerText = displayAtk;
         atkEl.classList.toggle('stat-buffed', (card.attackBonus || 0) > 0);
     }
-    document.getElementById(`card-${card.id}-def`).innerText = card.def;
-    document.getElementById(`card-${card.id}-hp`).innerText = card.hp;
+    const defEl = el.querySelector('.def');
+    if (defEl) defEl.textContent = card.def;
+
+    const hpEl = el.querySelector('.hp');
+    if (hpEl) hpEl.textContent = card.hp;
 }
 
 export function buildCard(card, type) {
