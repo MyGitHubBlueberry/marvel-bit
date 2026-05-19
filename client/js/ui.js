@@ -301,7 +301,6 @@ function renderOppHand(handSize, hand) {
             let el = existing.find(e => Number(e.dataset.cardId) === card.id);
             if (el) {
                 toKeep.add(el);
-                el.classList.remove('anim-card-draw');
             } else {
                 el = buildCard(card, 'hand');
                 el.classList.add('anim-card-draw');
