@@ -1,5 +1,6 @@
 const Card = require('../models/card');
 const CardInstance = require('../game/cardInstance');
+const { getCardTier } = require('../game/cardTier');
 
 const cardController = {
     getDebugPage: (req, res) => {
@@ -20,7 +21,8 @@ const cardController = {
                 hp: card.hp,
                 atk: card.atk,
                 def: card.def,
-                cost: card.cost
+                cost: card.cost,
+                tier: getCardTier(card)
             }));
 
             res.json({ cards: normalizedCards });
