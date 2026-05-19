@@ -145,6 +145,16 @@ socket.on('lobby_full', data => {
 });
 
 socket.on('guest_left', () => {
+    const passiveScreen = document.getElementById('passive-screen');
+    if (passiveScreen && !passiveScreen.hidden) {
+        passiveScreen.hidden = true;
+        socket.emit('leave_room');
+        const mainContainer = document.getElementById('main-container');
+        if (mainContainer) mainContainer.hidden = false;
+        showMainMenu();
+        return;
+    }
+
     const opponentSlot = document.getElementById('opponent-slot');
     opponentSlot.innerHTML = '';
     opponentSlot.hidden = true;
@@ -153,8 +163,6 @@ socket.on('guest_left', () => {
     waitingText.hidden = false;
     waitingText.removeAttribute('hidden');
 
-    const passiveScreen = document.getElementById('passive-screen');
-    if (passiveScreen) passiveScreen.hidden = true;
     const mainContainer = document.getElementById('main-container');
     if (mainContainer) mainContainer.hidden = false;
 });
