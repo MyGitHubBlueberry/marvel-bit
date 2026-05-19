@@ -70,8 +70,8 @@ ON DUPLICATE KEY UPDATE
 
 INSERT INTO passive_abilities (name, description)
 VALUES
-    ('Invested', 'Double your income. Recive +2 mana each turn instead of +1.'),
-    ('Prepared', 'Start with your mana fully regenerated.'),
+    ('Invested', 'Double your income. Recive +2 coins each turn instead of +1.'),
+    ('Prepared', 'Start with your coins fully regenerated.'),
     ('Resistant', 'Permanently increase defenses of your cards by 1.'),
     ('Dodgy', 'Gain a 50% chance to avoid direct hit by your opponet.'),
     ('Spacious', 'Gives you ability to have 1 more card on the table than usual.'),
