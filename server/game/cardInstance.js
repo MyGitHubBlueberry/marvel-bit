@@ -1,3 +1,5 @@
+const { getCardTier } = require('./cardTier');
+
 module.exports = class CardInstance {
     constructor(card) {
         this.id = card.id;
@@ -12,6 +14,7 @@ module.exports = class CardInstance {
         this.def = card.def;
         this.cost = card.cost;
         this.baseCost = card.cost;
+        this.tier = getCardTier(this);
 
         this.name = card.name;
         this.description = card.description;

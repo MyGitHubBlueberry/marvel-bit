@@ -513,14 +513,6 @@ function renderHand(container, cards) {
     });
 }
 
-function getTier(card) {
-    const power = (card.hp || 0) + (card.atk || 0) + (card.def || 0) + (card.cost || 0);
-    if (power >= 20) return 'legendary';
-    if (power >= 14) return 'epic';
-    if (power >= 10) return 'rare';
-    return 'common';
-}
-
 function updateCard(el, card) {
     el.dataset.cost = card.cost;
     const costElement = el.querySelector('.cost');
@@ -542,7 +534,7 @@ function updateCard(el, card) {
 }
 
 export function buildCard(card, type) {
-    const tier = getTier(card);
+    const tier = card.tier || 'common';
     const el = document.createElement('article');
     el.className = `debug-card battle-card ${tier}`;
     if (type === 'hand') el.classList.add('battle-card--hand');

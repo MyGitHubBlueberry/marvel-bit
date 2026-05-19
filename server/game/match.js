@@ -1,3 +1,5 @@
+const { getKillRewardByTier } = require('./cardTier');
+
 module.exports = class Match {
     static MAX_TIMER = 30000;
 
@@ -127,10 +129,12 @@ module.exports = class Match {
             };
 
             if (targetCard.isDead) {
-                player.mana = Math.min(player.max_mana, player.mana + 1);
+                player.mana = Math.min(player.max_mana,
+                    player.mana + getKillRewardByTier(targetCard));
             }
             if (yourCard.isDead) {
-                opponent.mana = Math.min(opponent.max_mana, opponent.mana + 1);
+                opponent.mana = Math.min(opponent.max_mana,
+                    opponent.mana + getKillRewardByTier(yourCard));
             }
 
             opponent.desk = opponent.desk.filter(card => !card.isDead);
