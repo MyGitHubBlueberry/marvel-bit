@@ -52,7 +52,7 @@ module.exports = class CardInstance {
             + Math.trunc((this.attackBonus ?? 0) * this.atk), this.ignoreShields);
         let received = 0;
         if (target.isSpiky && !target.isDead) {
-            received = this.takeDamage(Math.trunc(dealt * 0.5), false);
+            received = this.takeDamage(Math.trunc(dealt * 0.5), true);
         }
 
         if (this.hasAttackedThisTurn)
