@@ -43,7 +43,7 @@ function getDrawDelay(index) {
     return delay;
 }
 
-export function renderState(state) {
+export async function renderState(state) {
     const turnChanged = gameState.current && gameState.current.myTurn !== state.myTurn;
     gameState.current = state;
     togglePauseOverlay(state.isPaused);
@@ -51,7 +51,12 @@ export function renderState(state) {
     if (state.turnCount === 1 && !gameState.initialAnimationPlayed) {
         gameState.initialAnimationPlayed = true;
         gameState.justTossedCoin = true;
-        spawnMessage('COIN TOSS', state.myTurn ? 'YOU GO FIRST' : 'OPPONENT GOES FIRST', COIN_TOSS_DURATION);
+        try {
+
+            await spawnMessage('COIN TOSS', state.myTurn ? 'YOU GO FIRST' : 'OPPONENT GOES FIRST', COIN_TOSS_DURATION);
+        } catch (err) {
+            console.error(err.message);
+        }
         setTimeout(() => { gameState.justTossedCoin = false; }, COIN_TOSS_DURATION);
     }
 
@@ -276,32 +281,41 @@ export function applyHandRotation(el, index, total) {
 function renderOppHand(handSize, hand) {
     const existing = Array.from(elements.oppHand.querySelectorAll('.battle-card'));
     const toKeep = new Set();
-    const arr = hand ? hand : Array.from({ length: handSize });
 
-    arr.forEach((card, i) => {
-        let el;
-        if (hand) {
-            el = existing.find(e => Number(e.dataset.cardId) === card.id);
-        }
-
-        if (el) {
-            toKeep.add(el);
-        } else {
-            if (hand) {
-                el = buildCard(card, 'hand');
+    if (hand) {
+        let newCardCount = 0;
+        hand.forEach((card, i) => {
+            let el = existing.find(e => Number(e.dataset.cardId) === card.id);
+            if (el) {
+                toKeep.add(el);
+                el.classList.remove('anim-card-draw');
             } else {
-                el = document.createElement('div');
-                el.className = 'opp-card-back battle-card battle-card--hand';
-                el.innerHTML = `<div class="opp-card-back-inner"></div>`;
+                el = buildCard(card, 'hand');
+                el.classList.add('anim-card-draw');
+                el.style.animationDelay = `${getDrawDelay(newCardCount++)}ms`;
+                elements.oppHand.appendChild(el);
             }
-            el.classList.add('anim-card-draw');
-            el.style.animationDelay = `${getDrawDelay(i)}ms`;
-            elements.oppHand.appendChild(el);
-            toKeep.add(el);
+
+            applyHandRotation(el, i, hand.length);
+        });
+    } else {
+        const minHandLen = Math.min(existing.length, handSize)
+
+        for (let i = 0; i < minHandLen; i++) {
+            toKeep.add(existing[i]);
+            applyHandRotation(existing[i], i, handSize);
         }
 
-        applyHandRotation(el, i, arr.length);
-    });
+        for (let i = minHandLen; i < handSize; i++) {
+            let el = document.createElement('div');
+            el.className = 'opp-card-back battle-card battle-card--hand';
+            el.innerHTML = `<div class="opp-card-back-inner"></div>`;
+            el.classList.add('anim-card-draw');
+            el.style.animationDelay = `${getDrawDelay(i - minHandLen)}ms`;
+            elements.oppHand.appendChild(el);
+            applyHandRotation(el, i, handSize);
+        }
+    }
 
     existing.forEach(e => {
         if (!toKeep.has(e)) e.remove();
@@ -388,13 +402,14 @@ function renderHand(container, cards) {
 
     cards.forEach((card, i) => {
         let el = existing.find(e => Number(e.dataset.cardId) === card.id);
+        let newCardCount = 0;
         if (el) {
             updateCard(card);
             toKeep.add(el);
         } else {
             el = buildCard(card, 'hand');
             el.classList.add('anim-card-draw');
-            el.style.animationDelay = `${getDrawDelay(i)}ms`;
+            el.style.animationDelay = `${getDrawDelay(newCardCount++)}ms`;
 
             container.appendChild(el);
             toKeep.add(el);
@@ -511,7 +526,7 @@ export async function spawnMessage(header, body, timeoutDuration) {
     }, timeoutDuration);
 }
 
-document.getElementById('message-wrapper')?.addEventListener('click', (event) => {
+document.getElementById('message-wrapper').addEventListener('click', (event) => {
     if (event.target.classList.contains('close-btn')) {
         const message = event.target.closest('.message-container');
         if (message) {

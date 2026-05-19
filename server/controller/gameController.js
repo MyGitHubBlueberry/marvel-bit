@@ -48,9 +48,7 @@ module.exports = function (io, socket, session) {
         }
 
         try {
-            //TODO:REMOVE
-            // playerData.active = await ActiveAbility.getRandom();
-            playerData.active = await ActiveAbility.find(11);
+            playerData.active = await ActiveAbility.getRandom();
         } catch (err) {
             console.log(err.message);
             return socket.emit('error_msg', 'Server error');
