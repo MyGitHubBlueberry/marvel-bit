@@ -320,7 +320,7 @@ document.getElementById("code").addEventListener('click', _ => {
 });
 
 document.getElementById('music-toggle').addEventListener('change', function() {
-    setMusicEnabled(this.checked);
+    setBgMusicEnabled(this.checked);
 });
 
 document.getElementById('avatar-upload').addEventListener('change', function() {

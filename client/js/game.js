@@ -3,6 +3,8 @@ import { gameState } from './state.js';
 import { renderState, handleGameEvent, resetTimer, showOverlay, showStatusMsg, hideStatusMsg, elements, spawnMessage, togglePauseOverlay } from './ui.js';
 import { initDragAndDrop } from './drag.js';
 
+const _playLaugh = () => typeof playLaugh === 'function' && playLaugh();
+
 function showOfflineModal(statusText) {
     document.getElementById('server-offline-modal').hidden = false;
     const el = document.getElementById('reconnect-status');
@@ -127,6 +129,15 @@ elements.backBtn.addEventListener('click', () => {
 });
 
 document.getElementById('leave-game-btn').addEventListener('click', leaveGame);
+
+document.getElementById('laugh-btn').addEventListener('click', () => {
+    socket.emit('send_laugh');
+    _playLaugh();
+});
+
+socket.on('opponent_laughed', () => {
+    _playLaugh();
+});
 
 document.addEventListener('DOMContentLoaded', () => {
     initDragAndDrop();

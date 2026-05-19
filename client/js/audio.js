@@ -7,7 +7,7 @@ let _bgGain = null;
 const _BG_VOLUME = 0.20;
 const _BG_FADE = 2;
 
-let _musicEnabled = localStorage.getItem('musicEnabled') !== 'false';
+let _bgMusicEnabled = localStorage.getItem('bgMusicEnabled') !== 'false';
 
 async function _getAudioCtx() {
     if (_audioCtx) return _audioCtx;
@@ -44,7 +44,7 @@ async function _initBgMusic() {
 }
 
 async function _startBgMusic() {
-    if (!_musicEnabled) return;
+    if (!_bgMusicEnabled) return;
 
     await _initBgMusic();
 
@@ -112,20 +112,44 @@ function playClick() {
     source.start(0);
 }
 
+let _laughBuffer = null;
+
+async function _initLaughSound() {
+    await _getAudioCtx();
+    if (_laughBuffer) return;
+    const res = await fetch('/public/static/sounds/HEHEHEHA_shorts_V1.mp3');
+    _laughBuffer = await _audioCtx.decodeAudioData(await res.arrayBuffer());
+}
+
+function playLaugh() {
+    if (!_audioCtx || !_laughBuffer) {
+        _initLaughSound().then(() => playLaugh());
+        return;
+    }
+    const source = _audioCtx.createBufferSource();
+    source.buffer = _laughBuffer;
+    source.connect(_audioCtx.destination);
+    if (_audioCtx.state === 'suspended') {
+        _audioCtx.resume().then(() => source.start(0));
+    } else {
+        source.start(0);
+    }
+}
+
 function _onFirstInteraction() {
     document.removeEventListener('click', _onFirstInteraction);
     document.removeEventListener('keydown', _onFirstInteraction);
 
-    if (_audioCtx && _audioCtx.state === 'suspended') {
-        _audioCtx.resume().then(() => { if (!_bgSource) _startBgMusic(); });
-    } else if (!_bgSource) {
-        _startBgMusic();
-    }
+    _getAudioCtx().then(ctx => {
+        if (ctx.state === 'suspended') ctx.resume();
+        _initLaughSound().catch(() => {});
+        if (!_bgSource) _startBgMusic();
+    });
 }
 
-function setMusicEnabled(value) {
-    _musicEnabled = value;
-    localStorage.setItem('musicEnabled', value);
+function setBgMusicEnabled(value) {
+    _bgMusicEnabled = value;
+    localStorage.setItem('bgMusicEnabled', value);
     if (value) {
         _startBgMusic();
     } else {

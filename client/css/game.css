@@ -114,6 +114,30 @@ body {
     background: #ef4444;
 }
 
+.laugh-btn {
+    background: none;
+    border: 2px solid #facc15;
+    border-radius: 6px;
+    cursor: pointer;
+    padding: 4px 4px;
+    font-size: 18px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, transform 0.1s;
+    flex-shrink: 0;
+}
+
+.laugh-btn:hover {
+    background: rgba(250, 204, 21, 0.15);
+    transform: scale(1.2);
+}
+
+.laugh-btn:active {
+    transform: scale(0.95);
+}
+
 .leave-game-btn {
     background: none;
     border: 2px solid #f87171;
