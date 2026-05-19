@@ -16,6 +16,18 @@
 <body>
     <%- include('partials/server-offline-modal') %>
 
+        <div id="leave-confirm-modal" class="leave-confirm-backdrop" hidden>
+            <div class="pixel-window leave-confirm-box">
+                <div class="window-header">Leave Game?</div>
+                <div class="window-content">
+                    <div class="leave-confirm-actions">
+                        <button class="pixel-btn leave-confirm-yes">Leave</button>
+                        <button class="pixel-btn leave-confirm-no">Stay</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="battle-page">
             <div id="pause-overlay" class="game-overlay" hidden>
                 <div class="game-overlay__inner">
