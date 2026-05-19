@@ -127,6 +127,7 @@ module.exports = class Match {
                 }
             };
             opponent.desk = opponent.desk.filter(card => !card.isDead);
+            player.desk = player.desk.filter(card => !card.isDead);
         } else if (actionType === 'ATTACK_OPPONENT') {
             const yourCard = player.getCardFromDesk(payload.attackerCardId);
             const canAttackDirectly = player.usedAbilityThisTurn
