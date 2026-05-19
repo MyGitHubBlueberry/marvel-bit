@@ -22,6 +22,7 @@ module.exports = class Match {
         this.turnCount++;
         const activePlayer = this.getActivePlayer();
         activePlayer.playedCardThisTurn = false;
+        activePlayer.attackedThisTurn = false;
         activePlayer.mana = Math.min(activePlayer.mana + activePlayer.income,
             activePlayer.max_mana);
         activePlayer.desk.forEach(card => card.resetTurn());
@@ -117,6 +118,7 @@ module.exports = class Match {
                 player.usedAbilityThisTurn
                     ? player.active.name
                     : null);
+            player.attackedThisTurn = true;
             eventData = {
                 action: 'CARD_ATTACKED',
                 animationData: {
@@ -149,6 +151,7 @@ module.exports = class Match {
                 throw new Error("You must attack enemy cards first!");
             }
             const [dealt, received] = yourCard.attack(opponent);
+            player.attackedThisTurn = true;
             eventData = {
                 action: 'OPPONENT_ATTACKED',
                 animationData: {
@@ -266,6 +269,7 @@ module.exports = class Match {
 
     canReplaceCard(player) {
         return !player.playedCardThisTurn
+            && !player.attackedThisTurn
             && player.hand.length > 0
             && this.deck.length > 0;
     }
