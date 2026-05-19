@@ -26,6 +26,40 @@ body {
     justify-content: space-between;
 }
 
+.leave-confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.leave-confirm-backdrop[hidden] {
+    display: none;
+}
+
+.leave-confirm-box {
+    min-width: 260px;
+}
+
+.leave-confirm-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+.leave-confirm-yes {
+    background: #f87171;
+    border-color: #f87171;
+    color: #fff;
+}
+
+.leave-confirm-yes:hover {
+    background: #ef4444;
+}
+
 .leave-game-btn {
     background: none;
     border: 2px solid #f87171;

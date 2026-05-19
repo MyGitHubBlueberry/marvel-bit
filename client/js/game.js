@@ -100,15 +100,33 @@ elements.abilityBtn.addEventListener('click', () => {
     }
 });
 
+const leaveConfirmModal = document.getElementById('leave-confirm-modal');
+
+leaveConfirmModal.querySelector('.leave-confirm-yes').addEventListener('click', () => {
+    socket.emit('leave_game');
+    window.location.href = '/';
+});
+
+leaveConfirmModal.querySelector('.leave-confirm-no').addEventListener('click', () => {
+    leaveConfirmModal.hidden = true;
+});
+
+function leaveGame() {
+    const isOngoing = gameState.current?.status === 'ONGOING';
+    if (isOngoing) {
+        leaveConfirmModal.hidden = false;
+        return;
+    }
+    socket.emit('leave_game');
+    window.location.href = '/';
+}
+
 elements.backBtn.addEventListener('click', () => {
     socket.emit('leave_game');
     window.location.href = '/';
 });
 
-document.getElementById('leave-game-btn').addEventListener('click', () => {
-    socket.emit('leave_game');
-    window.location.href = '/';
-});
+document.getElementById('leave-game-btn').addEventListener('click', leaveGame);
 
 document.addEventListener('DOMContentLoaded', () => {
     initDragAndDrop();
