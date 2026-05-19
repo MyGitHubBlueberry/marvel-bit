@@ -203,7 +203,7 @@ function showHostScreen(code) {
     host.hidden = false;
     host.removeAttribute('hidden');
 
-    setBreadcrumb('CREATE ROOM');
+    setBreadcrumb('CREATE LOBBY');
     isHost = true;
     const codeEl = document.getElementById("code");
     roomCode = code;
