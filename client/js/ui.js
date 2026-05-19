@@ -14,6 +14,7 @@ export const elements = {
     selfHp: document.getElementById('self-hp'),
     selfMana: document.getElementById('self-mana'),
     deckCount: document.getElementById('deck-count'),
+    deckPile: document.querySelector('.deck-pile'),
     turnStatus: document.getElementById('turn-status'),
     timerEl: document.getElementById('timer'),
     endTurnBtn: document.getElementById('end-turn-btn'),
@@ -41,6 +42,33 @@ function getDrawDelay(index) {
     let delay = index * CARD_DRAW_STAGGER;
     if (gameState.justTossedCoin) delay += COIN_TOSS_DURATION;
     return delay;
+}
+
+function isReplaceAvailable(state) {
+    return Boolean(state?.myTurn && state?.me?.canReplaceCard);
+}
+
+function syncReplaceSelection(state) {
+    const cards = Array.from(elements.selfHand.querySelectorAll('.battle-card'));
+    const canReplace = isReplaceAvailable(state);
+
+    if (!canReplace || gameState.selectedCardId === null) {
+        if (!canReplace) gameState.selectedCardId = null;
+        cards.forEach(card => card.classList.remove('battle-card--replace-selected'));
+        return;
+    }
+
+    let selectedExists = false;
+    cards.forEach(card => {
+        const isSelected = Number(card.dataset.cardId) === gameState.selectedCardId;
+        card.classList.toggle('battle-card--replace-selected', isSelected);
+        if (isSelected) selectedExists = true;
+    });
+
+    if (!selectedExists) {
+        gameState.selectedCardId = null;
+        cards.forEach(card => card.classList.remove('battle-card--replace-selected'));
+    }
 }
 
 export async function renderState(state) {
@@ -77,9 +105,14 @@ export async function renderState(state) {
 
     elements.deckCount.textContent = `${state.cardsLeftInDeck} cards left`;
 
+    const canReplace = isReplaceAvailable(state);
+    elements.deckPile.classList.toggle('deck-card-back--replaceable', canReplace);
+    syncReplaceSelection(state);
+    const canPlayCardsFromHand = !gameState.isReplaceMode;
+
     elements.selfHand.querySelectorAll('.battle-card').forEach(el => {
         const cost = Number(el.dataset.cost);
-        el.classList.toggle('battle-card--playable', state.myTurn && cost <= state.me.mana);
+        el.classList.toggle('battle-card--playable', canPlayCardsFromHand && state.myTurn && cost <= state.me.mana);
     });
 
     elements.turnStatus.textContent = state.myTurn ? 'YOUR TURN' : "OPP. TURN";
@@ -232,7 +265,7 @@ export function resetTimer(secondsLeft, isPaused = false) {
 
     if (isPaused) return;
 
-    let seconds = secondsLeft ?? 30;
+    let seconds = secondsLeft ?? 75;
     gameState.timerInterval = setInterval(() => {
         seconds--;
         elements.timerEl.textContent = Math.max(seconds, 0);

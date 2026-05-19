@@ -37,6 +37,7 @@ export function initDragAndDrop() {
         }
 
         if (!gameState.current || !gameState.current.myTurn) return;
+        if (gameState.isReplaceMode) return;
 
         const cardEl = e.target.closest('.battle-card');
         if (!cardEl) return;

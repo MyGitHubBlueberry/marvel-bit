@@ -1,5 +1,3 @@
-const assert = require('node:assert');
-
 module.exports = class Player {
 
     constructor(user, passive, active) {
@@ -27,6 +25,17 @@ module.exports = class Player {
         if (deck.length !== 0
             && this.hand.length < this.max_hand) {
             let card = deck.pop();
+            this.#handleCardAffectingPassive(card);
+            this.hand.push(card);
+            return card;
+        }
+        return null;
+    }
+
+    drawFromBeginning(deck) {
+        if (deck.length !== 0
+            && this.hand.length < this.max_hand) {
+            let card = deck.shift();
             this.#handleCardAffectingPassive(card);
             this.hand.push(card);
             return card;
@@ -85,7 +94,6 @@ module.exports = class Player {
                 this.max_hand += 1;
                 break;
             case 'Beefy':
-                'Increase your life by 50%.';
                 this.max_hp *= 1.5;
                 this.hp = this.max_hp;
                 break;
@@ -168,7 +176,7 @@ module.exports = class Player {
                 this.desk.forEach(card => card.attackBonus = 0.5);
                 break;
             case 'Brute':
-                this.desk.forEach(card => ignoreShields = true);
+                this.desk.forEach(card => card.ignoreShields = true);
                 break;
             case 'Illusionist': {
                 const card = opponent.desk.find(card => card.id === targetId)

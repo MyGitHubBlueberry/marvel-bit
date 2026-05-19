@@ -1,6 +1,3 @@
-const Player = require('./player');
-const assert = require('node:assert');
-
 module.exports = class Match {
     static MAX_TIMER = 30000;
 
@@ -126,6 +123,14 @@ module.exports = class Match {
                     receivedDmg: received
                 }
             };
+
+            if (targetCard.isDead) {
+                player.mana = Math.min(player.max_mana, player.mana + 1);
+            }
+            if (yourCard.isDead) {
+                opponent.mana = Math.min(opponent.max_mana, opponent.mana + 1);
+            }
+
             opponent.desk = opponent.desk.filter(card => !card.isDead);
             player.desk = player.desk.filter(card => !card.isDead);
         } else if (actionType === 'ATTACK_OPPONENT') {
@@ -161,6 +166,39 @@ module.exports = class Match {
                     targetId: payload?.targetId
                 }
             };
+        } else if (actionType === 'REPLACE_CARD') {
+            if (!this.canReplaceCard(player)) {
+                throw new Error('Card replacement is no longer available.');
+            }
+
+            const cardIdToReplace = Number(payload?.cardId);
+            if (!Number.isInteger(cardIdToReplace)) {
+                throw new Error('Invalid card selected for replacement.');
+            }
+
+            const cardIndex = player.hand.findIndex(c => c.id === cardIdToReplace);
+            if (cardIndex === -1) {
+                throw new Error('Card not found in hand.');
+            }
+
+            const [oldCard] = player.hand.splice(cardIndex, 1);
+            this.deck.push(oldCard);
+
+            const newCard = player.drawFromBeginning(this.deck);
+            if (!newCard) {
+                this.deck.pop();
+                player.hand.splice(cardIndex, 0, oldCard);
+                throw new Error('Deck is empty, cannot replace.');
+            }
+
+            eventData = {
+                action: 'CARD_REPLACED',
+                animationData: {
+                    userId
+                }
+            };
+
+            this.endTurn();
         } else if (actionType === 'END_TURN') {
             this.endTurn();
             eventData = {
@@ -220,12 +258,18 @@ module.exports = class Match {
             : this.player1;
     }
 
+    canReplaceCard(player) {
+        return player.hand.length > 0
+            && this.deck.length > 0;
+    }
+
     getPublicState(requestingUserId) {
         const isPlayer1 = this.player1.userId === requestingUserId;
         const me = isPlayer1 ? this.player1 : this.player2;
         const opponent = isPlayer1 ? this.player2 : this.player1;
         const { id: _activeId, ...active } = me.active;
         const { id: _passiveId, ...passive } = me.passive;
+        const canReplaceCard = this.activePlayerId === requestingUserId && this.canReplaceCard(me);
 
         return {
             status: this.status,
@@ -241,11 +285,13 @@ module.exports = class Match {
                 mana: me.mana,
                 maxMana: me.max_mana,
                 hand: me.hand,
+                handSize: me.hand.length,
                 desk: me.desk,
                 isActiveAbilityUsed: me.usedAbilityThisTurn,
                 turnsTillActiveAbility: me.active.turn_cooldown - me.tunrsSinceAbilityActivated,
                 active: active,
-                passive: passive
+                passive: passive,
+                canReplaceCard: canReplaceCard
             },
 
             opponent: {

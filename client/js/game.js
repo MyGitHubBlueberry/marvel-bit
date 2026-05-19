@@ -5,6 +5,36 @@ import { initDragAndDrop } from './drag.js';
 
 const _playLaugh = () => typeof playLaugh === 'function' && playLaugh();
 
+function canReplaceCard(state) {
+    return Boolean(state?.myTurn && state?.me?.canReplaceCard);
+}
+
+function setReplaceSelection(cardId) {
+    gameState.selectedCardId = cardId;
+    elements.selfHand.querySelectorAll('.battle-card').forEach(el => {
+        const currentId = Number(el.dataset.cardId);
+        el.classList.toggle('battle-card--replace-selected', currentId === cardId);
+    });
+}
+
+function clearReplaceSelection() {
+    gameState.selectedCardId = null;
+    elements.selfHand.querySelectorAll('.battle-card--replace-selected').forEach(el => {
+        el.classList.remove('battle-card--replace-selected');
+    });
+}
+
+function enterReplaceMode() {
+    gameState.isReplaceMode = true;
+    showStatusMsg('Select a card in your hand, then click the deck to replace it. Click deck again to cancel.');
+}
+
+function exitReplaceMode() {
+    gameState.isReplaceMode = false;
+    clearReplaceSelection();
+    hideStatusMsg();
+}
+
 function showOfflineModal(statusText) {
     document.getElementById('server-offline-modal').hidden = false;
     const el = document.getElementById('reconnect-status');
@@ -41,12 +71,14 @@ socket.on('restore_menu', () => {
 socket.on('restore_game', (state) => {
     renderState(state);
     resetTimer(state.timerSecondsLeft, state.isPaused);
+    if (!canReplaceCard(state)) exitReplaceMode();
 });
 
 socket.on('game_update', (data) => {
     if (data.state) {
         renderState(data.state);
         resetTimer(data.state.timerSecondsLeft, data.state.isPaused);
+        if (!canReplaceCard(data.state)) exitReplaceMode();
     }
     if (data.event) handleGameEvent(data.event);
 });
@@ -73,6 +105,7 @@ socket.on('error_msg', async msg => {
 
 elements.endTurnBtn.addEventListener('click', () => {
     if (elements.endTurnBtn.disabled) return;
+    exitReplaceMode();
     socket.emit('end_turn');
     elements.endTurnBtn.disabled = true;
 });
@@ -100,6 +133,46 @@ elements.abilityBtn.addEventListener('click', () => {
         gameState.abilityTargetType = ability.target_type;
         renderState(state);
     }
+});
+
+elements.deckPile.addEventListener('click', () => {
+    const state = gameState.current;
+    if (!state) return;
+
+    if (!canReplaceCard(state)) {
+        exitReplaceMode();
+        return;
+    }
+
+    if (!gameState.isReplaceMode) {
+        enterReplaceMode();
+        return;
+    }
+
+    if (gameState.selectedCardId !== null) {
+        socket.emit('replace_card', { cardId: gameState.selectedCardId });
+        exitReplaceMode();
+    } else {
+        exitReplaceMode();
+    }
+});
+
+elements.selfHand.addEventListener('click', event => {
+    const state = gameState.current;
+    if (!canReplaceCard(state) || !gameState.isReplaceMode) return;
+
+    const cardEl = event.target.closest('.battle-card');
+    if (!cardEl || !cardEl.closest('#self-hand')) return;
+
+    const cardId = Number(cardEl.dataset.cardId);
+    if (!Number.isInteger(cardId)) return;
+
+    if (gameState.selectedCardId === cardId) {
+        clearReplaceSelection();
+        return;
+    }
+
+    setReplaceSelection(cardId);
 });
 
 const leaveConfirmModal = document.getElementById('leave-confirm-modal');

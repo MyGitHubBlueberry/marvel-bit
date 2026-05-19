@@ -37,7 +37,7 @@ body {
     left: 0;
     min-width: 220px;
     background: linear-gradient(180deg, #fff3ff 0%, #f0e6ff 100%);
-    box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, 6px 8px 0 0 rgba(0,0,0,.2);
+    box-shadow: 0 -3px 0 0 #000, 0 3px 0 0 #000, -3px 0 0 0 #000, 3px 0 0 0 #000, 6px 8px 0 0 rgba(0, 0, 0, .2);
     padding: 0.6rem 0.75rem;
     z-index: 100;
     pointer-events: none;
@@ -1088,4 +1088,22 @@ body {
 #end-turn-btn:disabled {
     opacity: 0.35;
     cursor: not-allowed;
+}
+
+.deck-card-back--replaceable {
+    cursor: pointer;
+    border-radius: 4px;
+    box-shadow: 0 0 30px #a3e635;
+    transition: all 0.2s ease-in-out;
+}
+
+.deck-card-back--replaceable:hover {
+    outline: 4px solid #84cc16;
+    box-shadow: 0 0 30px #84cc16;
+    transform: scale(1.05);
+}
+
+.battle-card--replace-selected {
+    border-color: #84cc16 !important;
+    box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.85), 0 0 16px rgba(132, 204, 22, 0.65) !important;
 }
