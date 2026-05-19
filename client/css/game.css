@@ -83,7 +83,7 @@ body {
 .leave-confirm-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.6);
+    background: rgba(0, 0, 0, 0.6);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -711,7 +711,7 @@ body {
 }
 
 .cost-discounted {
-    color: #4ade80 !important;
+    color: #0c893a !important;
     text-shadow: 0 0 6px rgba(74, 222, 128, 0.6);
     animation: pulse-stat 1s infinite alternate;
 }

@@ -58,8 +58,11 @@ module.exports = class Player {
 
     takeDamage(damage, _ignoreShields) {
         let random = Math.random();
-        if (this.dodgeChance && random > this.dodgeChance)
-            return 0; //dodged //todo, let client know it was a dodge
+        if (this.dodgeChance && random > this.dodgeChance) {
+            this.lastHitDodged = true;
+            return 0; //dodged
+        }
+        this.lastHitDodged = false;
         this.hp = Math.max(this.hp - damage, 0);
         return damage;
     }

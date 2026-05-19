@@ -146,6 +146,7 @@ module.exports = class Match {
                     isTargetDead: opponent.hp === 0,
                     dealtDmg: dealt,
                     receivedDmg: received,
+                    dodged: !!opponent.lastHitDodged,
                 }
             };
         } else if (actionType === 'ACTIVATE_ABILITY') {

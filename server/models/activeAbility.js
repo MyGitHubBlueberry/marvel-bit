@@ -53,6 +53,16 @@ class ActiveAbility extends Model {
         );
         return new ActiveAbility(rows[0]);
     }
+
+    static async findByName(name) {
+        const [rows] = await pool.query(
+            `SELECT * FROM ${this.table} WHERE name = ? LIMIT 1`, [name]
+        );
+        if (rows.length > 0) {
+            return new ActiveAbility(rows[0]);
+        }
+        return null;
+    }
 }
 
 module.exports = ActiveAbility;
