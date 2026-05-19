@@ -43,7 +43,7 @@ function getDrawDelay(index) {
     return delay;
 }
 
-export function renderState(state) {
+export async function renderState(state) {
     const turnChanged = gameState.current && gameState.current.myTurn !== state.myTurn;
     gameState.current = state;
     togglePauseOverlay(state.isPaused);
@@ -51,7 +51,12 @@ export function renderState(state) {
     if (state.turnCount === 1 && !gameState.initialAnimationPlayed) {
         gameState.initialAnimationPlayed = true;
         gameState.justTossedCoin = true;
-        spawnMessage('COIN TOSS', state.myTurn ? 'YOU GO FIRST' : 'OPPONENT GOES FIRST', COIN_TOSS_DURATION);
+        try {
+
+            await spawnMessage('COIN TOSS', state.myTurn ? 'YOU GO FIRST' : 'OPPONENT GOES FIRST', COIN_TOSS_DURATION);
+        } catch (err) {
+            console.error(err.message);
+        }
         setTimeout(() => { gameState.justTossedCoin = false; }, COIN_TOSS_DURATION);
     }
 
@@ -512,13 +517,13 @@ export async function spawnMessage(header, body, timeoutDuration) {
 }
 
 document.getElementById('message-wrapper').addEventListener('click', (event) => {
-    if (event.target.classList.contains('close-btn')) {
-        const message = event.target.closest('.message-container');
-        if (message) {
-            dismissMessage(message);
+        if (event.target.classList.contains('close-btn')) {
+            const message = event.target.closest('.message-container');
+            if (message) {
+                dismissMessage(message);
+            }
         }
-    }
-});
+    });
 
 function dismissMessage(messageEl) {
     if (!messageEl || messageEl.classList.contains('fade-away')) return;
