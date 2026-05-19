@@ -14,6 +14,7 @@ export const elements = {
     selfHp: document.getElementById('self-hp'),
     selfMana: document.getElementById('self-mana'),
     deckCount: document.getElementById('deck-count'),
+    deckSelected: document.getElementById('deck-selected'),
     deckPile: document.querySelector('.deck-pile'),
     turnStatus: document.getElementById('turn-status'),
     timerEl: document.getElementById('timer'),
@@ -71,6 +72,43 @@ function syncReplaceSelection(state) {
     }
 }
 
+export function updateReplaceUi(state) {
+    const canReplace = isReplaceAvailable(state);
+    elements.deckPile.classList.toggle('deck-card-back--replaceable', canReplace);
+    elements.deckPile.classList.toggle('deck-pile--replace-mode', canReplace && gameState.isReplaceMode);
+    syncReplaceSelection(state);
+
+    let replaceHint = '';
+    if (canReplace && !gameState.isReplaceMode) {
+        replaceHint = 'CLICK TO REPLACE';
+    } else if (canReplace && gameState.isReplaceMode && gameState.selectedCardId === null) {
+        replaceHint = 'CLICK A CARD';
+    } else if (canReplace && gameState.isReplaceMode) {
+        replaceHint = 'CLICK DECK AGAIN';
+    }
+
+    const selectedCardName = elements.selfHand
+        .querySelector('.battle-card--replace-selected .debug-card-name')
+        ?.textContent
+        ?.trim() ?? '';
+
+    elements.deckPile.dataset.replaceHint = replaceHint;
+    elements.deckSelected.textContent = selectedCardName ? `SELECTED: ${selectedCardName}` : '';
+    elements.deckPile.classList.toggle('deck-pile--has-selected', Boolean(selectedCardName));
+
+    if (!canReplace) {
+        elements.deckPile.title = 'Replacement is unavailable right now.';
+    } else if (!gameState.isReplaceMode) {
+        elements.deckPile.title = 'Click to enter replace mode.';
+    } else if (gameState.selectedCardId === null) {
+        elements.deckPile.title = 'Select a hand card first, then click deck again. Click deck now to cancel.';
+    } else {
+        elements.deckPile.title = 'Card selected. Click deck again to replace it.';
+    }
+
+    return canReplace;
+}
+
 export async function renderState(state) {
     const turnChanged = gameState.current && gameState.current.myTurn !== state.myTurn;
     gameState.current = state;
@@ -104,15 +142,13 @@ export async function renderState(state) {
     renderHand(elements.selfHand, state.me.hand);
 
     elements.deckCount.textContent = `${state.cardsLeftInDeck} cards left`;
-
-    const canReplace = isReplaceAvailable(state);
-    elements.deckPile.classList.toggle('deck-card-back--replaceable', canReplace);
-    syncReplaceSelection(state);
+    const canReplace = updateReplaceUi(state);
     const canPlayCardsFromHand = !gameState.isReplaceMode;
 
     elements.selfHand.querySelectorAll('.battle-card').forEach(el => {
         const cost = Number(el.dataset.cost);
         el.classList.toggle('battle-card--playable', canPlayCardsFromHand && state.myTurn && cost <= state.me.mana);
+        el.classList.toggle('battle-card--replace-pickable', canReplace && gameState.isReplaceMode);
     });
 
     elements.turnStatus.textContent = state.myTurn ? 'YOUR TURN' : "OPP. TURN";

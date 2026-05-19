@@ -246,6 +246,25 @@ body {
     flex-shrink: 0;
 }
 
+.deck-pile::after {
+    content: attr(data-replace-hint);
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.95);
+    width: 84%;
+    text-align: center;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #e7ffd2;
+    text-shadow: 0 1px 0 #000, 0 0 8px rgba(163, 230, 53, 0.7);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
 .deck-card-back {
     position: absolute;
     width: 90px;
@@ -650,6 +669,20 @@ body {
     font-size: 0.8rem;
     color: #c4b5fd;
     user-select: none;
+}
+
+.deck-selected {
+    min-height: 1.7em;
+    width: 170px;
+    text-align: center;
+    font-size: 0.62rem;
+    line-height: 1.2;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #dcfce7;
+    text-shadow: 0 1px 0 #000;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 
@@ -1075,6 +1108,7 @@ body {
 
 .deck-container {
     display: flex;
+    flex-direction: column;
     gap: 8px;
     align-items: center;
 }
@@ -1095,6 +1129,34 @@ body {
     border-radius: 4px;
     box-shadow: 0 0 30px #a3e635;
     transition: all 0.2s ease-in-out;
+    animation: deck-replace-pulse 1.2s infinite alternate;
+}
+
+.deck-pile[data-replace-hint]:not([data-replace-hint=''])::after {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+.deck-pile--replace-mode::after {
+    animation: replace-hint-bob 0.9s ease-in-out infinite alternate;
+}
+
+.deck-pile--replace-mode {
+    transform: translateY(-2px);
+}
+
+.deck-pile--replace-mode .deck-card-back--replaceable {
+    outline: 6px solid rgba(163, 230, 53, 1);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px rgba(20, 20, 20, 0.72), 0 0 38px rgba(163, 230, 53, 0.98), 0 0 70px rgba(132, 204, 22, 0.8);
+    animation: deck-replace-active 0.75s ease-in-out infinite alternate;
+}
+
+.deck-pile--replace-mode.deck-pile--has-selected .deck-card-back--replaceable {
+    outline: 5px solid rgba(34, 197, 94, 1);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 4px rgba(9, 18, 12, 0.78), 0 0 26px rgba(74, 222, 128, 0.95), 0 0 56px rgba(34, 197, 94, 0.85);
+    animation: deck-replace-confirm 0.6s ease-in-out infinite alternate;
 }
 
 .deck-card-back--replaceable:hover {
@@ -1106,4 +1168,53 @@ body {
 .battle-card--replace-selected {
     border-color: #84cc16 !important;
     box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.85), 0 0 16px rgba(132, 204, 22, 0.65) !important;
+}
+
+.battle-card--replace-pickable {
+    border-color: #86efac;
+    box-shadow: 0 0 10px rgba(134, 239, 172, 0.5);
+}
+
+.battle-card--replace-pickable:hover {
+    transform: translateY(calc(var(--ty, 0px) - 14px)) scale(1.06) rotate(0deg) !important;
+}
+
+@keyframes deck-replace-pulse {
+    from {
+        box-shadow: 0 0 14px rgba(163, 230, 53, 0.7);
+    }
+
+    to {
+        box-shadow: 0 0 30px rgba(132, 204, 22, 1);
+    }
+}
+
+@keyframes deck-replace-active {
+    from {
+        box-shadow: 0 0 0 4px rgba(20, 20, 20, 0.65), 0 0 20px rgba(163, 230, 53, 0.85), 0 0 42px rgba(132, 204, 22, 0.55);
+    }
+
+    to {
+        box-shadow: 0 0 0 4px rgba(20, 20, 20, 0.75), 0 0 34px rgba(163, 230, 53, 1), 0 0 70px rgba(132, 204, 22, 0.75);
+    }
+}
+
+@keyframes deck-replace-confirm {
+    from {
+        box-shadow: 0 0 0 4px rgba(9, 18, 12, 0.78), 0 0 18px rgba(74, 222, 128, 0.85), 0 0 40px rgba(34, 197, 94, 0.7);
+    }
+
+    to {
+        box-shadow: 0 0 0 4px rgba(9, 18, 12, 0.88), 0 0 30px rgba(74, 222, 128, 1), 0 0 64px rgba(34, 197, 94, 0.95);
+    }
+}
+
+@keyframes replace-hint-bob {
+    from {
+        transform: translate(-50%, -51%) scale(1);
+    }
+
+    to {
+        transform: translate(-50%, -49%) scale(1.04);
+    }
 }

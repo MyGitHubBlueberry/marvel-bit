@@ -1,6 +1,6 @@
 import { socket } from './api.js';
 import { gameState } from './state.js';
-import { renderState, handleGameEvent, resetTimer, showOverlay, showStatusMsg, hideStatusMsg, elements, spawnMessage, togglePauseOverlay } from './ui.js';
+import { renderState, handleGameEvent, resetTimer, showOverlay, elements, spawnMessage, togglePauseOverlay, updateReplaceUi } from './ui.js';
 import { initDragAndDrop } from './drag.js';
 
 const _playLaugh = () => typeof playLaugh === 'function' && playLaugh();
@@ -26,13 +26,11 @@ function clearReplaceSelection() {
 
 function enterReplaceMode() {
     gameState.isReplaceMode = true;
-    showStatusMsg('Select a card in your hand, then click the deck to replace it. Click deck again to cancel.');
 }
 
 function exitReplaceMode() {
     gameState.isReplaceMode = false;
     clearReplaceSelection();
-    hideStatusMsg();
 }
 
 function showOfflineModal(statusText) {
@@ -71,14 +69,18 @@ socket.on('restore_menu', () => {
 socket.on('restore_game', (state) => {
     renderState(state);
     resetTimer(state.timerSecondsLeft, state.isPaused);
-    if (!canReplaceCard(state)) exitReplaceMode();
+    if (!canReplaceCard(state)) {
+        exitReplaceMode();
+    }
 });
 
 socket.on('game_update', (data) => {
     if (data.state) {
         renderState(data.state);
         resetTimer(data.state.timerSecondsLeft, data.state.isPaused);
-        if (!canReplaceCard(data.state)) exitReplaceMode();
+        if (!canReplaceCard(data.state)) {
+            exitReplaceMode();
+        }
     }
     if (data.event) handleGameEvent(data.event);
 });
@@ -141,19 +143,23 @@ elements.deckPile.addEventListener('click', () => {
 
     if (!canReplaceCard(state)) {
         exitReplaceMode();
+        updateReplaceUi(state);
         return;
     }
 
     if (!gameState.isReplaceMode) {
         enterReplaceMode();
+        updateReplaceUi(state);
         return;
     }
 
     if (gameState.selectedCardId !== null) {
         socket.emit('replace_card', { cardId: gameState.selectedCardId });
         exitReplaceMode();
+        updateReplaceUi(state);
     } else {
         exitReplaceMode();
+        updateReplaceUi(state);
     }
 });
 
@@ -169,10 +175,12 @@ elements.selfHand.addEventListener('click', event => {
 
     if (gameState.selectedCardId === cardId) {
         clearReplaceSelection();
+        updateReplaceUi(state);
         return;
     }
 
     setReplaceSelection(cardId);
+    updateReplaceUi(state);
 });
 
 const leaveConfirmModal = document.getElementById('leave-confirm-modal');
