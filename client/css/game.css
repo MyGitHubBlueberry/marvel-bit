@@ -316,6 +316,10 @@ body {
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
 }
 
+.battle-card--hand--drag {
+    pointer-events: none;
+}
+
 .anim-attack-up {
     animation: attack-bump-up 0.4s ease-out;
 }

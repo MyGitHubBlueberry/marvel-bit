@@ -64,6 +64,7 @@ export function initDragAndDrop() {
             cardEl.style.top = rect.top + 'px';
             cardEl.style.margin = '0';
             cardEl.style.transform = 'none';
+            cardEl.classList.add('battle-card--hand--drag');
 
             dragOrigin.offsetX = e.clientX - rect.left;
             dragOrigin.offsetY = e.clientY - rect.top;
@@ -114,9 +115,7 @@ export function initDragAndDrop() {
         });
 
         if (dragType === 'hand') {
-            gameState.draggedCardEl.style.display = 'none';
             const elemBelow = document.elementFromPoint(e.clientX, e.clientY);
-            gameState.draggedCardEl.style.display = '';
 
             if (elemBelow && elemBelow.closest('#self-desk')) {
                 socket.emit('play_card', { cardId: Number(gameState.draggedCardEl.dataset.cardId) });
@@ -138,6 +137,7 @@ export function initDragAndDrop() {
                 const idx = cards.indexOf(gameState.draggedCardEl);
                 if (idx !== -1) applyHandRotation(gameState.draggedCardEl, idx, cards.length);
             }
+            gameState.draggedCardEl.classList.remove('battle-card--hand--drag');
         } else if (dragType === 'attack') {
             dragSvg.style.display = 'none';
             gameState.draggedCardEl.classList.remove('battle-card--active');
