@@ -82,7 +82,6 @@ router.get('/library', isAuth, cardController.getDebugPage);
 router.get('/api/cards', isAuth, cardController.getCardsApi);
 router.post('/api/get-message-html', (req, res) => {
     const { headerText, bodyText } = req.body;
-    console.log('receved request');
     res.render('partials/message', {
         headerText: headerText,
         bodyText: bodyText
