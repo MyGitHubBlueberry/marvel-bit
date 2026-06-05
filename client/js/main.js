@@ -343,17 +343,13 @@ document.getElementById('avatar-form').addEventListener('submit', async (event) 
         });
 
         const data = await response.json();
-        console.log('parsed json');
-        if (data.error) {
-            console.log('success');
-            await spawnMessage("Upload Failed", data.message);
+        if (!data.error) {
+            await spawnMessage("Success!", data.message);
         } else {
-            console.log('err');
-            await spawnMessage("Success!", data.message, 3000);
-            
-            document.getElementById("avatar-img").src = `/public/dynamic/avatars/${data.newAvatarPath}`;
+            await spawnMessage("Upload Failed!", data.message, 3000);
         }
     } catch (err) {
+        console.error(err.message);
         console.log('network err');
         await spawnMessage("Network Error", "Could not connect to the server.");
     }
